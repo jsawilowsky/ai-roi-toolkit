@@ -1,0 +1,25 @@
+# Human-in-the-loop staffing: where should the auto-approve threshold sit?
+name: Claims document classification (example)
+daily_volume: 4000
+operating_days_per_month: 22
+confidence:                       # model confidence distribution
+  source: beta                    # or: {source: csv, path: confidence_sample.csv, column: confidence}
+  a: 12
+  b: 1.5
+  samples: 20000
+  seed: 7
+calibration:                      # accuracy as a function of confidence; or "identity"
+  - [0.0, 0.30]
+  - [0.5, 0.62]
+  - [0.8, 0.88]
+  - [0.9, 0.95]
+  - [0.97, 0.99]
+  - [1.0, 0.995]
+threshold_min: 0.50
+threshold_max: 0.99
+threshold_step: 0.01
+review_minutes_per_item: 1.5
+reviewer_loaded_cost_hourly: 45
+productive_hours_per_reviewer_day: 6.0
+review_catch_rate: 0.95
+cost_per_undetected_error: 25

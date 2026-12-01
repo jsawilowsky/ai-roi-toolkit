@@ -1,0 +1,582 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "ai-roi-toolkit",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-01T23:26:03Z",
+  "organization": "Exemplar Widgets Inc. (fictional)",
+  "currency": "USD",
+  "inputs": [
+    {
+      "name": "seats",
+      "path": "roi-demo-output/data/seats.csv",
+      "sha256": "c2298f7a738507aca838c70bd8374b7c280a2e07b44679c65ead077d44948c0d",
+      "rows_in": 2087,
+      "rows_used": 2087
+    },
+    {
+      "name": "gpu_metrics",
+      "path": "roi-demo-output/data/gpu_metrics.csv",
+      "sha256": "775a0be684e44e8a947b09bcb16c701c0739052490dbf43756e9f55698ffc379",
+      "rows_in": 86016,
+      "rows_used": 86016
+    },
+    {
+      "name": "llm_requests",
+      "path": "roi-demo-output/data/llm_requests.csv",
+      "sha256": "875cf4a4cc39079abdc66cebe895b6cb653f0ff13826f8b666fc0eba9481fb5d",
+      "rows_in": 180000,
+      "rows_used": 180000
+    },
+    {
+      "name": "invoices",
+      "path": "roi-demo-output/data/invoices.csv",
+      "sha256": "5e5502b27d140e2c93e3e9d9022e00d991fc29150c8d02096b612aafa64f7040",
+      "rows_in": 15,
+      "rows_used": 15
+    }
+  ],
+  "headline": {
+    "recoverable_monthly_usd": 29406.57,
+    "sunk_idle_monthly_usd": 6602.19,
+    "optimization_opportunity_monthly_usd": 6064.37,
+    "total_identified_monthly_usd": 42073.13,
+    "recoverable_annual_usd": 352878.84
+  },
+  "top_actions": [
+    "gpu-offhours-ondemand",
+    "seats-reclaim-m365-copilot",
+    "gpu-committed-idle"
+  ],
+  "findings": [
+    {
+      "id": "seats-reclaim-m365-copilot",
+      "module": "seats",
+      "kind": "seat_reclaim",
+      "severity": "amber",
+      "title": "Reclaim 239 unused M365 Copilot seats",
+      "detail": "239 of 1,180 seats (20%) had no activity in 30 days. Highest inactive share: Legal 38%, Marketing 26%, IT 21%. Includes 25 purchased seats never assigned to anyone.",
+      "action": "Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.",
+      "monthly_impact_usd": 7170.0,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "seats-idle-cost",
+      "evidence": {
+        "product": "M365 Copilot",
+        "paid_seats": 1180,
+        "seats_to_reclaim": 239,
+        "inactive_share": 0.202542
+      }
+    },
+    {
+      "id": "seats-reclaim-chatgpt-enterprise",
+      "module": "seats",
+      "kind": "seat_reclaim",
+      "severity": "amber",
+      "title": "Reclaim 36 unused ChatGPT Enterprise seats",
+      "detail": "36 of 230 seats (16%) had no activity in 30 days. Highest inactive share: Marketing 20%, Customer Support 17%, Operations 15%.",
+      "action": "Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.",
+      "monthly_impact_usd": 2160.0,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "seats-idle-cost",
+      "evidence": {
+        "product": "ChatGPT Enterprise",
+        "paid_seats": 230,
+        "seats_to_reclaim": 36,
+        "inactive_share": 0.156522
+      }
+    },
+    {
+      "id": "seats-reclaim-github-copilot",
+      "module": "seats",
+      "kind": "seat_reclaim",
+      "severity": "amber",
+      "title": "Reclaim 35 unused GitHub Copilot seats",
+      "detail": "35 of 512 seats (7%) had no activity in 30 days. Highest inactive share: Product 19%, Engineering 6%, IT 4%.",
+      "action": "Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.",
+      "monthly_impact_usd": 1365.0,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "seats-idle-cost",
+      "evidence": {
+        "product": "GitHub Copilot",
+        "paid_seats": 512,
+        "seats_to_reclaim": 35,
+        "inactive_share": 0.068359
+      }
+    },
+    {
+      "id": "seats-reclaim-claude-enterprise",
+      "module": "seats",
+      "kind": "seat_reclaim",
+      "severity": "amber",
+      "title": "Reclaim 18 unused Claude Enterprise seats",
+      "detail": "18 of 165 seats (11%) had no activity in 30 days. Highest inactive share: Finance 22%, Product 14%, Engineering 10%.",
+      "action": "Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.",
+      "monthly_impact_usd": 1080.0,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "seats-idle-cost",
+      "evidence": {
+        "product": "Claude Enterprise",
+        "paid_seats": 165,
+        "seats_to_reclaim": 18,
+        "inactive_share": 0.109091
+      }
+    },
+    {
+      "id": "seats-hotspot-m365-copilot-legal",
+      "module": "seats",
+      "kind": "seat_reclaim",
+      "severity": "red",
+      "title": "38% of M365 Copilot seats in Legal unused",
+      "detail": "23 of 60 seats inactive for 30 days, costing $690 a month. Low adoption in one team usually means the tool does not fit its work, or nobody showed them how.",
+      "action": "Ask Legal leadership whether the tool fits their work; reclaim seats or run targeted enablement.",
+      "monthly_impact_usd": 690.0,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": false,
+      "calc_ref": "seats-idle-cost",
+      "evidence": {
+        "product": "M365 Copilot",
+        "department": "Legal",
+        "inactive_share": 0.383333
+      }
+    },
+    {
+      "id": "seats-hotspot-m365-copilot-marketing",
+      "module": "seats",
+      "kind": "seat_reclaim",
+      "severity": "red",
+      "title": "26% of M365 Copilot seats in Marketing unused",
+      "detail": "22 of 86 seats inactive for 30 days, costing $660 a month. Low adoption in one team usually means the tool does not fit its work, or nobody showed them how.",
+      "action": "Ask Marketing leadership whether the tool fits their work; reclaim seats or run targeted enablement.",
+      "monthly_impact_usd": 660.0,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": false,
+      "calc_ref": "seats-idle-cost",
+      "evidence": {
+        "product": "M365 Copilot",
+        "department": "Marketing",
+        "inactive_share": 0.255814
+      }
+    },
+    {
+      "id": "gpu-offhours-ondemand",
+      "module": "gpu",
+      "kind": "gpu_offhours_shutdown",
+      "severity": "red",
+      "title": "Shut down 8 on-demand GPUs nights and weekends",
+      "detail": "gpu-d-0, gpu-d-1, gpu-d-2, gpu-d-3, gpu-d-4, gpu-d-5 and 2 more (node gpu-d) sat idle for 100% of off-hours (nights and weekends) while still billed by the hour.",
+      "action": "Add scheduled shutdown or scale-to-zero autoscaling outside working hours.",
+      "monthly_impact_usd": 14690.007143,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "gpu-idle-hour-cost",
+      "evidence": {
+        "gpus": [
+          "gpu-d-0",
+          "gpu-d-1",
+          "gpu-d-2",
+          "gpu-d-3",
+          "gpu-d-4",
+          "gpu-d-5",
+          "gpu-d-6",
+          "gpu-d-7"
+        ],
+        "nodes": [
+          "gpu-d"
+        ]
+      }
+    },
+    {
+      "id": "gpu-ondemand-idle",
+      "module": "gpu",
+      "kind": "gpu_ondemand_idle",
+      "severity": "amber",
+      "title": "Release idle on-demand GPU-hours",
+      "detail": "On-demand GPUs were idle (util < 5%) for hours not covered by the off-hours schedule.",
+      "action": "Release on-demand instances when jobs finish; set idle-timeout policies.",
+      "monthly_impact_usd": 2941.566964,
+      "impact_type": "recoverable",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "gpu-idle-hour-cost",
+      "evidence": {}
+    },
+    {
+      "id": "gpu-committed-offhours",
+      "module": "gpu",
+      "kind": "gpu_reserved_consolidation",
+      "severity": "amber",
+      "title": "4 reserved GPUs idle every weekend",
+      "detail": "gpu-a-4, gpu-a-5, gpu-a-6, gpu-a-7 were idle on 4 of 4 weekends observed, busy on weekdays. This capacity is already paid for, so switching it off saves nothing.",
+      "action": "Schedule batch jobs, evaluations or dev work onto these GPUs at weekends instead of buying on-demand capacity; right-size the next reservation.",
+      "monthly_impact_usd": 2170.628571,
+      "impact_type": "sunk",
+      "effort": "high",
+      "counted_in_headline": true,
+      "calc_ref": "gpu-idle-hour-cost",
+      "evidence": {
+        "gpus": [
+          "gpu-a-4",
+          "gpu-a-5",
+          "gpu-a-6",
+          "gpu-a-7"
+        ],
+        "pattern": [
+          "weekends"
+        ]
+      }
+    },
+    {
+      "id": "gpu-committed-idle",
+      "module": "gpu",
+      "kind": "gpu_reserved_consolidation",
+      "severity": "amber",
+      "title": "Put idle reserved/committed GPUs to work",
+      "detail": "Reserved or committed GPU-hours went unused. 2 GPU(s) were idle around the clock: gpu-c-6, gpu-c-7.",
+      "action": "Move on-demand or queued work onto this capacity before buying more; reduce the commitment at renewal if it stays idle.",
+      "monthly_impact_usd": 4431.564118,
+      "impact_type": "sunk",
+      "effort": "high",
+      "counted_in_headline": true,
+      "calc_ref": "gpu-idle-hour-cost",
+      "evidence": {
+        "always_idle_gpus": [
+          "gpu-c-6",
+          "gpu-c-7"
+        ]
+      }
+    },
+    {
+      "id": "gpu-inefficient",
+      "module": "gpu",
+      "kind": "gpu_inefficient",
+      "severity": "amber",
+      "title": "2 inference GPUs look busy but are inefficient",
+      "detail": "gpu-b-0, gpu-b-1 report 90% utilisation but only 24% SM activity: the GPU is 'on' but most of its compute is unused.",
+      "action": "Profile the serving stack: increase batch size or concurrency, use a smaller GPU or MIG partition, or co-locate another model.",
+      "monthly_impact_usd": 0.0,
+      "impact_type": "none",
+      "effort": "medium",
+      "counted_in_headline": true,
+      "calc_ref": "gpu-inefficient",
+      "evidence": {
+        "gpus": [
+          "gpu-b-0",
+          "gpu-b-1"
+        ],
+        "monthly_spend_on_these": 3798.6
+      }
+    },
+    {
+      "id": "outcomes-hotspot-claims-triage",
+      "module": "outcomes",
+      "kind": "llm_hotspot",
+      "severity": "red",
+      "title": "claims-triage costs 5.1x more per resolved outcome",
+      "detail": "$0.151 per success vs a median of $0.029 for other use cases. Success rate 70%, 1.5 retries per request; retries account for 60% of its spend.",
+      "action": "Find out why requests are retried (timeouts, malformed output, rate limits) and fix the cause; review whether this use case is ready for production.",
+      "monthly_impact_usd": 1153.245206,
+      "impact_type": "opportunity",
+      "effort": "medium",
+      "counted_in_headline": false,
+      "calc_ref": "outcomes-cost-per-success",
+      "evidence": {
+        "use_case": "claims-triage",
+        "cost_per_success": 0.151088,
+        "ratio_to_median": 5.12879,
+        "avg_retries": 1.507167
+      }
+    },
+    {
+      "id": "outcomes-lever-prompt-caching",
+      "module": "outcomes",
+      "kind": "llm_caching",
+      "severity": "amber",
+      "title": "Prompt caching: estimated saving",
+      "detail": "Assumption: 50% of input tokens cached.",
+      "action": "Turn on prompt caching for repeated system prompts and context.",
+      "monthly_impact_usd": 1398.143212,
+      "impact_type": "opportunity",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "outcomes-whatif",
+      "evidence": {}
+    },
+    {
+      "id": "outcomes-lever-prompt-trimming",
+      "module": "outcomes",
+      "kind": "llm_trimming",
+      "severity": "amber",
+      "title": "Prompt trimming: estimated saving",
+      "detail": "Assumption: input tokens reduced 15%.",
+      "action": "Trim boilerplate and unused context from prompts.",
+      "monthly_impact_usd": 664.202175,
+      "impact_type": "opportunity",
+      "effort": "medium",
+      "counted_in_headline": true,
+      "calc_ref": "outcomes-whatif",
+      "evidence": {}
+    },
+    {
+      "id": "outcomes-lever-model-routing",
+      "module": "outcomes",
+      "kind": "llm_routing",
+      "severity": "amber",
+      "title": "Model routing: estimated saving",
+      "detail": "Assumption: use_case in [customer-support-chat, internal-search] and input_tokens < 4,000 -> small-model; resolution rate -2 pts.",
+      "action": "Route simple requests to the cheaper model after an A/B test confirms quality.",
+      "monthly_impact_usd": 216.191707,
+      "impact_type": "opportunity",
+      "effort": "medium",
+      "counted_in_headline": true,
+      "calc_ref": "outcomes-whatif",
+      "evidence": {}
+    },
+    {
+      "id": "outcomes-lever-retry-reduction",
+      "module": "outcomes",
+      "kind": "llm_retries",
+      "severity": "amber",
+      "title": "Retry reduction: estimated saving",
+      "detail": "Assumption: retries reduced 50%. 78% of retry spend is in claims-triage.",
+      "action": "Fix the causes of retries, starting with claims-triage.",
+      "monthly_impact_usd": 418.871264,
+      "impact_type": "opportunity",
+      "effort": "medium",
+      "counted_in_headline": true,
+      "calc_ref": "outcomes-whatif",
+      "evidence": {}
+    },
+    {
+      "id": "rates-markup-wordsmith-pro--fictional-wrapper-app",
+      "module": "rates",
+      "kind": "rate_markup",
+      "severity": "red",
+      "title": "Wordsmith Pro (fictional wrapper app) charges 8.0x list price for mid-model",
+      "detail": "Effective $49.76 per 1M tokens vs list $6.22 (wrapper; used by Marketing). Spend: $4,020/mo.",
+      "action": "Ask the vendor what the premium buys; renegotiate, or move the workload to a direct or marketplace contract if the bundled features are not needed.",
+      "monthly_impact_usd": 3366.962083,
+      "impact_type": "opportunity",
+      "effort": "medium",
+      "counted_in_headline": true,
+      "calc_ref": "rates-excess",
+      "evidence": {
+        "vendor": "Wordsmith Pro (fictional wrapper app)",
+        "channel": "wrapper",
+        "model": "mid-model",
+        "markup": 7.999999,
+        "effective_per_1m": 49.756091,
+        "list_per_1m": 6.219512
+      }
+    },
+    {
+      "id": "rates-unverifiable-insightdesk-ai--fictional",
+      "module": "rates",
+      "kind": "rate_unverifiable",
+      "severity": "amber",
+      "title": "Cannot verify what InsightDesk AI (fictional) charges per unit of AI usage",
+      "detail": "$9,500/mo (wrapper): underlying model not disclosed.",
+      "action": "Require usage reporting (model and token counts) as a condition of renewal.",
+      "monthly_impact_usd": 0.0,
+      "impact_type": "none",
+      "effort": "low",
+      "counted_in_headline": true,
+      "calc_ref": "rates-markup",
+      "evidence": {
+        "vendor": "InsightDesk AI (fictional)",
+        "monthly_spend": 9500.0
+      }
+    }
+  ],
+  "modules": {
+    "seats": {
+      "status": "ran",
+      "title": "AI seat utilisation",
+      "question": "How many of the AI licences we pay for are used, and what do idle ones cost?",
+      "skipped_reason": null,
+      "metrics": {
+        "paid_seats": 2087,
+        "active_seats": 1759,
+        "inactive_seats": 328,
+        "unassigned_seats": 25,
+        "seats_to_reclaim": 328,
+        "reclaim_tiers": [
+          "inactive"
+        ],
+        "monthly_seat_spend": 79068.0,
+        "idle_cost_monthly": 11775.0,
+        "idle_cost_annual": 141300.0,
+        "active_share": 0.842837,
+        "tier_counts": {
+          "inactive": 328,
+          "light": 518,
+          "regular": 684,
+          "power": 557
+        }
+      },
+      "notes": []
+    },
+    "gpu": {
+      "status": "ran",
+      "title": "GPU utilisation",
+      "question": "How much of the GPU capacity we pay for does useful work?",
+      "skipped_reason": null,
+      "metrics": {
+        "gpus": 32,
+        "window_days": 28.0,
+        "monthly_scale_factor": 1.087054,
+        "gpu_hours": 21504.0,
+        "spend_monthly": 71296.8,
+        "mean_util_allocated": 43.180748,
+        "idle_capacity_cost_monthly": 45243.800514,
+        "idle_capacity_ondemand_monthly": 20927.592091,
+        "idle_capacity_committed_monthly": 24316.208423,
+        "ondemand_idle_monthly": 17631.574107,
+        "committed_idle_monthly": 6602.19269,
+        "idle_allocated_gpu_hours": 4785.75,
+        "status_counts": {
+          "amber": 18,
+          "ok": 12,
+          "unallocated": 2
+        },
+        "inefficient_gpus": [
+          "gpu-b-0",
+          "gpu-b-1"
+        ],
+        "offhours_idle_gpus": [
+          "gpu-a-4",
+          "gpu-a-5",
+          "gpu-a-6",
+          "gpu-a-7",
+          "gpu-d-0",
+          "gpu-d-1",
+          "gpu-d-2",
+          "gpu-d-3",
+          "gpu-d-4",
+          "gpu-d-5",
+          "gpu-d-6",
+          "gpu-d-7"
+        ],
+        "sm_available": true
+      },
+      "notes": []
+    },
+    "outcomes": {
+      "status": "ran",
+      "title": "Cost per outcome",
+      "question": "What does each successful result cost, by use case and model?",
+      "skipped_reason": null,
+      "metrics": {
+        "requests": 180000,
+        "window_days": 29.999815,
+        "monthly_scale_factor": 1.01459,
+        "total_cost_observed": 5429.378924,
+        "total_cost_monthly": 5508.591371,
+        "successes": 142087,
+        "cost_per_success_overall": 0.038212,
+        "whatif_savings_monthly": 2697.408358,
+        "whatif_baseline_monthly": 5508.591371,
+        "cost_from_log_share": 0.0,
+        "pricing_illustrative": true
+      },
+      "notes": []
+    },
+    "rates": {
+      "status": "ran",
+      "title": "Effective rate check",
+      "question": "Are we paying far above list price for the same models through intermediaries?",
+      "skipped_reason": null,
+      "metrics": {
+        "months_observed": 3,
+        "spend_monthly": 32510.71,
+        "verifiable_spend_monthly": 23010.71,
+        "unverifiable_monthly": 9500.0,
+        "excess_monthly": 3366.962083,
+        "acceptable_markup": 1.3,
+        "pricing_as_of": "2026-11-01",
+        "pricing_age_days": 30,
+        "pricing_stale": false
+      },
+      "notes": []
+    },
+    "business_case": {
+      "status": "ran",
+      "title": "Business case: Invoice exception handling assistant (example)",
+      "question": "Is this proposed use case worth funding, and what would kill it?",
+      "skipped_reason": null,
+      "metrics": {
+        "name": "Invoice exception handling assistant (example)",
+        "npv": 663413.214999,
+        "payback_month": 11,
+        "horizon_months": 36,
+        "total_net_undiscounted": 818657.6,
+        "steady_state_monthly_net": 32658.933333,
+        "steady_state_monthly_benefit": 59400.0,
+        "most_sensitive": "Automation rate",
+        "inputs": {
+          "name": "Invoice exception handling assistant (example)",
+          "monthly_volume": 12000.0,
+          "baseline_handle_minutes": 9.0,
+          "loaded_labor_cost_hourly": 55.0,
+          "automation_rate": 0.6,
+          "accuracy": 0.94,
+          "cost_per_error": 40.0,
+          "human_review_rate": 0.3,
+          "review_minutes": 2.0,
+          "review_catch_rate": 0.9,
+          "build_cost": 250000.0,
+          "monthly_run_cost": 6000.0,
+          "annual_maintenance_pct": 0.2,
+          "ramp_months": 6,
+          "discount_rate_annual": 0.1,
+          "horizon_months": 36,
+          "sensitivity_default_pct": 0.2
+        }
+      },
+      "notes": []
+    },
+    "hitl": {
+      "status": "ran",
+      "title": "Human-in-the-loop staffing: Claims document classification (example)",
+      "question": "Where should the auto-approve threshold sit, and how many reviewers does it need?",
+      "skipped_reason": null,
+      "metrics": {
+        "name": "Claims document classification (example)",
+        "recommended_threshold": 0.9,
+        "review_share": 0.4575,
+        "reviewers_needed": 8,
+        "reviewer_fte": 7.625,
+        "total_cost_monthly": 79119.00019,
+        "review_cost_monthly": 45292.5,
+        "error_cost_monthly": 33826.50019,
+        "undetected_errors_per_day": 61.502728,
+        "cost_at_lowest_threshold_monthly": 138405.389694,
+        "cost_at_highest_threshold_monthly": 103388.265236,
+        "confidence_source": "beta",
+        "samples": 20000,
+        "mean_confidence": 0.889374
+      },
+      "notes": []
+    }
+  },
+  "caveats": [
+    "Activity is not value. A seat used every day may still create little value; an idle seat is a strong signal, an active one is not proof of return.",
+    "Seat savings arrive at renewal or true-down dates, not the day a seat is removed.",
+    "GPU utilisation from nvidia-smi measures time busy, not work done. Treat the unused-capacity figure as a ceiling; the headline uses only fully idle hours.",
+    "Token prices in pricing.yaml are illustrative until you replace them. LLM what-if savings are estimates under the assumptions shown, not measured results.",
+    "Cost per outcome excludes the human cost of handling escalations and the value of partially helpful answers.",
+    "A vendor markup can buy real things (UI, SSO, data residency, support). It is a question to ask, not proof of waste.",
+    "Business-case outputs are only as good as their assumptions; the kill criteria show how far each one can move before the case fails."
+  ]
+}

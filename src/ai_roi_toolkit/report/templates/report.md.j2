@@ -1,0 +1,114 @@
+# AI spend review: {{ org }}
+
+Generated {{ generated }} with ai-roi-toolkit {{ version }}.
+{% if pricing_banner %}
+
+> **Note on prices.** {{ pricing_banner }}
+{% endif %}
+
+## Executive summary
+
+*What are we actually getting for our AI spend?*
+{% if audit_keys %}
+
+| | Per month | Per year | What it means |
+|---|---:|---:|---|
+| **Recoverable now** | {{ fmt_usd(head.recoverable_monthly_usd) }} | {{ fmt_usd(head.recoverable_annual_usd) }} | Unused seats and idle pay-as-you-go GPUs |
+| Already paid, sitting idle | {{ fmt_usd(head.sunk_idle_monthly_usd) }} | {{ fmt_usd(head.sunk_idle_monthly_usd * 12) }} | Reserved capacity: move work onto it |
+| Optimisation opportunity | {{ fmt_usd(head.optimization_opportunity_monthly_usd) }} | {{ fmt_usd(head.optimization_opportunity_monthly_usd * 12) }} | Estimates: LLM levers, vendor markups |
+| **Total identified** | **{{ fmt_usd(head.total_identified_monthly_usd) }}** | **{{ fmt_usd(head.total_identified_monthly_usd * 12) }}** | Only the first line is a firm saving |
+
+### Top actions, ranked by monthly impact
+
+| # | Action | Per month | Type | Effort |
+|---|---|---:|---|---|
+{% for f in top %}
+| {{ loop.index }} | **{{ f.title }}**. {{ f.action }} | {{ fmt_usd(f.monthly_impact_usd) }} | {{ impact_label[f.impact_type] }} | {{ f.effort }} |
+{% endfor %}
+{% if no_dollar %}
+
+### Also needs attention (no dollar estimate)
+
+{% for f in no_dollar %}
+- **[{{ f.severity|upper }}] {{ f.title }}.** {{ f.action }}
+{% endfor %}
+{% endif %}
+{% endif %}
+{% if 'business_case' in results %}{% set m = results.business_case.metrics %}
+
+**{{ m.name }}:** 3-year NPV {{ fmt_usd(m.npv) }}, payback {% if m.payback_month %}month {{ m.payback_month }}{% else %}not within {{ m.horizon_months }} months{% endif %}; most sensitive to {{ m.most_sensitive|lower }}.
+{% endif %}
+{% if 'hitl' in results %}{% set m = results.hitl.metrics %}
+
+**{{ m.name }}:** auto-approve above {{ '%.2f'|format(m.recommended_threshold) }} confidence; review {{ fmt_pct(m.review_share) }} with {{ m.reviewers_needed }} reviewers; expected total cost {{ fmt_usd(m.total_cost_monthly) }}/mo.
+{% endif %}
+{% for key in audit_keys + model_keys %}{% set r = results[key] %}{% set v = views[key] %}
+
+## {{ r.title }}
+
+*{{ r.question }}*
+{% if r.skipped %}
+
+Not assessed: {{ r.skipped }}
+{% else %}
+{% for f in r.findings %}
+
+- **[{{ f.severity|upper }}] {{ f.title }}**{% if f.monthly_impact_usd > 0 %} ({{ fmt_usd(f.monthly_impact_usd) }}/mo, {{ impact_label[f.impact_type]|lower }}{% if not f.counted_in_headline %}; already counted elsewhere{% endif %}){% endif %}. {{ f.detail }} *Action:* {{ f.action }}
+{% endfor %}
+{% for c in v.charts %}
+
+![{{ c.title }}](charts/{{ c.png_name }})
+{% if c.caption %}
+*{{ c.caption }}*
+{% endif %}
+{% endfor %}
+{% for t in v.tables %}
+
+**{{ t.title }}**
+
+| {{ t.headers|join(' | ') }} |
+|{% for n in t.numeric %}{{ '---:' if n else '---' }}|{% endfor %}
+
+{% for row in t.rows %}
+| {{ row|join(' | ') }} |
+{% endfor %}
+{% if t.note %}
+
+*{{ t.note }}*
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+## What these numbers cannot tell you
+
+{% for c in caveats %}
+- {{ c }}
+{% endfor %}
+{% if data_notes %}
+
+### Data quality notes
+
+{% for n in data_notes %}
+- {{ n }}
+{% endfor %}
+{% endif %}
+
+## How each number was calculated
+{% for c in calcs %}
+
+### {{ c.title }}
+
+`{{ c.formula }}`
+
+- **Result:** {{ c.result }}
+{% for k, val in c.inputs.items() %}
+- {{ k }}: {{ val }}
+{% endfor %}
+{% if c.config_keys %}
+- Config: `{{ c.config_keys|join('`, `') }}`
+{% endif %}
+{% if c.caveat %}
+- Caveat: {{ c.caveat }}
+{% endif %}
+{% endfor %}

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Spend Review - {{ org }}</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --surface: #f6f7f9; --ink: #191919; --ink-2: #555b66; --line: #e3e6ea;
+  --accent: #1757ac; --red: #c62f30; --red-bg: #fdecec; --amber: #8a5a00; --amber-bg: #fff4dc;
+  --good: #0b7a1d; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 21px; margin: 48px 0 6px; padding-top: 16px; border-top: 2px solid var(--ink); }
+h3 { font-size: 16px; margin: 28px 0 8px; }
+p { margin: 6px 0 12px; }
+.sub { color: var(--ink-2); margin: 0; }
+.q { color: var(--ink-2); font-style: italic; margin-top: 0; }
+.banner { border-left: 4px solid var(--amber); background: var(--amber-bg); padding: 10px 14px;
+  margin: 18px 0; font-size: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 8px; }
+.tile { background: var(--surface); border-radius: 8px; padding: 14px 16px; }
+.tile .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.tile .value { font-size: 26px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.tile .note { font-size: 12px; color: var(--ink-2); }
+.tile.primary { background: #e8f1fc; }
+.tile.total { background: var(--ink); color: #fff; }
+.tile.total .label, .tile.total .note { color: #c9ccd1; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 4px;
+  font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--ink-2); font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.actions td:first-child { font-weight: 700; width: 28px; }
+.actions .t { font-weight: 600; }
+.actions .d { color: var(--ink-2); font-size: 13px; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 10px;
+  background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+.sev { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: .04em; }
+.sev.red { background: var(--red-bg); color: var(--red); }
+.sev.amber { background: var(--amber-bg); color: var(--amber); }
+.sev.info { background: var(--surface); color: var(--ink-2); }
+.finding { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+.finding .head { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.finding .title { font-weight: 650; }
+.finding .amt { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.finding p { margin: 6px 0 0; font-size: 14px; }
+.finding .act { color: var(--accent); }
+.finding .meta { font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 10px 0 4px; font-size: 14px; }
+.kpis b { font-variant-numeric: tabular-nums; }
+figure { margin: 18px 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+details { margin: 10px 0; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); }
+.scroll { overflow-x: auto; }
+.note { font-size: 12.5px; color: var(--ink-2); }
+.callout { background: var(--surface); border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px; }
+.calc { border-top: 1px solid var(--line); padding: 12px 0; }
+.calc h4 { margin: 0 0 4px; font-size: 14.5px; }
+.calc code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.calc .formula { background: var(--surface); padding: 8px 10px; border-radius: 6px; margin: 6px 0;
+  font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; }
+.calc dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 13px; margin: 6px 0; }
+.calc dt { color: var(--ink-2); }
+.calc dd { margin: 0; }
+.models { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+footer { margin-top: 56px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+a { color: var(--accent); }
+@media (max-width: 760px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .models { grid-template-columns: 1fr; }
+  h1 { font-size: 23px; }
+}
+@media print {
+  main { max-width: none; padding: 0; }
+  h2 { break-before: page; }
+  #summary h2, h2:first-of-type { break-before: auto; }
+  details { display: block; }
+  details > summary { display: none; }
+  details:not([open]) > *:not(summary) { display: block; }
+  figure, .finding, tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="sub">AI spend review</p>
+  <h1>{{ org }}</h1>
+  <p class="sub">Generated {{ generated }} &middot; ai-roi-toolkit {{ version }}</p>
+</header>
+{% if pricing_banner %}<div class="banner"><b>Note on prices.</b> {{ pricing_banner }}</div>{% endif %}
+
+<section id="summary">
+<h2 style="border-top:none;margin-top:24px;padding-top:0">Executive summary</h2>
+<p class="q">What are we actually getting for our AI spend?</p>
+{% if audit_keys %}
+<div class="tiles">
+  <div class="tile primary"><div class="label">Recoverable now</div>
+    <div class="value">{{ fmt_usd(head.recoverable_monthly_usd) }}<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">{{ fmt_usd(head.recoverable_annual_usd) }} a year. Unused seats and idle pay-as-you-go GPUs.</div></div>
+  <div class="tile"><div class="label">Already paid, sitting idle</div>
+    <div class="value">{{ fmt_usd(head.sunk_idle_monthly_usd) }}<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">Reserved GPU capacity. Not cash back: move work onto it instead of buying more.</div></div>
+  <div class="tile"><div class="label">Optimisation opportunity</div>
+    <div class="value">{{ fmt_usd(head.optimization_opportunity_monthly_usd) }}<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">Estimates under stated assumptions: LLM usage levers and vendor markups.</div></div>
+  <div class="tile total"><div class="label">Total identified</div>
+    <div class="value">{{ fmt_usd(head.total_identified_monthly_usd) }}<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">Sum of the three. Only the first is a firm saving.</div></div>
+</div>
+
+<h3>Top actions, ranked by monthly impact</h3>
+<table class="actions">
+<thead><tr><th>#</th><th>Action</th><th class="n">Per month</th><th class="n">Per year</th><th>Type</th><th>Effort</th></tr></thead>
+<tbody>
+{% for f in top %}
+<tr><td>{{ loop.index }}</td>
+<td><div class="t">{{ f.title }}</div><div class="d">{{ f.action }} <a href="#{{ f.calc_ref }}">How calculated</a></div></td>
+<td class="n">{{ fmt_usd(f.monthly_impact_usd) }}</td><td class="n">{{ fmt_usd(f.monthly_impact_usd * 12) }}</td>
+<td><span class="pill">{{ impact_label[f.impact_type] }}</span></td><td><span class="pill">{{ f.effort }}</span></td></tr>
+{% else %}
+<tr><td colspan="6">No action with a dollar estimate was identified.</td></tr>
+{% endfor %}
+</tbody></table>
+
+{% if no_dollar %}
+<h3>Also needs attention (no dollar estimate)</h3>
+<ul>
+{% for f in no_dollar %}<li><span class="sev {{ f.severity }}">{{ f.severity }}</span> <b>{{ f.title }}.</b> {{ f.action }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+
+{% if model_keys %}
+<h3>Proposed use cases</h3>
+<div class="models">
+{% if 'business_case' in results %}{% set m = results.business_case.metrics %}
+<div class="callout"><b>{{ m.name }}</b><br>
+3-year NPV <b>{{ fmt_usd(m.npv) }}</b>, payback {% if m.payback_month %}in <b>month {{ m.payback_month }}</b>{% else %}<b>not within {{ m.horizon_months }} months</b>{% endif %}.
+Most sensitive to <b>{{ m.most_sensitive|lower }}</b>. <a href="#business_case">Details and kill criteria</a></div>
+{% endif %}
+{% if 'hitl' in results %}{% set m = results.hitl.metrics %}
+<div class="callout"><b>{{ m.name }}</b><br>
+Auto-approve above <b>{{ '%.2f'|format(m.recommended_threshold) }}</b> confidence; send {{ fmt_pct(m.review_share) }} to review with <b>{{ m.reviewers_needed }} reviewers</b>.
+Expected total cost {{ fmt_usd(m.total_cost_monthly) }}/mo. <a href="#hitl">Details</a></div>
+{% endif %}
+</div>
+{% endif %}
+</section>
+
+{% macro render_table(t) %}
+<div class="scroll"><table>
+<thead><tr>{% for h in t.headers %}<th{% if t.numeric[loop.index0] %} class="n"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in t.rows %}<tr>{% for c in row %}<td{% if t.numeric[loop.index0] %} class="n"{% endif %}>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% if t.note %}<p class="note">{{ t.note }}</p>{% endif %}
+{% endmacro %}
+
+{% macro render_findings(fs) %}
+{% for f in fs %}
+<div class="finding" id="finding-{{ f.id }}">
+  <div class="head"><div><span class="sev {{ f.severity }}">{{ f.severity }}</span> <span class="title">{{ f.title }}</span></div>
+  <div class="amt">{% if f.monthly_impact_usd > 0 %}{{ fmt_usd(f.monthly_impact_usd) }}/mo{% endif %}</div></div>
+  <p>{{ f.detail }}</p>
+  <p class="act"><b>Action:</b> {{ f.action }}</p>
+  <div class="meta">{{ impact_label[f.impact_type] }} &middot; effort {{ f.effort }}{% if not f.counted_in_headline and f.monthly_impact_usd > 0 %} &middot; already included in another finding, not added to totals{% endif %} &middot; <a href="#{{ f.calc_ref }}">how calculated</a></div>
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro render_module(key) %}
+{% set r = results[key] %}{% set v = views[key] %}
+<section id="{{ key }}">
+<h2>{{ r.title }}</h2>
+<p class="q">{{ r.question }}</p>
+{% if r.skipped %}<div class="callout">Not assessed: {{ r.skipped }}</div>
+{% else %}
+{% set m = r.metrics %}
+<div class="kpis">
+{% if key == 'seats' %}
+<span>Paid seats <b>{{ '{:,}'.format(m.paid_seats) }}</b></span><span>Active in 30 days <b>{{ '{:,}'.format(m.active_seats) }}</b> ({{ fmt_pct(m.active_share) }})</span>
+<span>Seat spend <b>{{ fmt_usd(m.monthly_seat_spend) }}/mo</b></span><span>Idle <b>{{ fmt_usd(m.idle_cost_monthly) }}/mo</b></span><span>Seats to reclaim <b>{{ '{:,}'.format(m.seats_to_reclaim) }}</b></span>
+{% elif key == 'gpu' %}
+<span>GPUs <b>{{ m.gpus }}</b> over <b>{{ '%.0f'|format(m.window_days) }} days</b></span><span>Spend <b>{{ fmt_usd(m.spend_monthly) }}/mo</b></span>
+<span>Avg util while allocated <b>{{ '%.0f'|format(m.mean_util_allocated) }}%</b></span>
+<span>Idle on-demand <b>{{ fmt_usd(m.ondemand_idle_monthly) }}/mo</b></span><span>Idle reserved/committed <b>{{ fmt_usd(m.committed_idle_monthly) }}/mo</b></span>
+{% elif key == 'outcomes' %}
+<span>Requests <b>{{ '{:,}'.format(m.requests) }}</b> over <b>{{ '%.0f'|format(m.window_days) }} days</b></span><span>LLM cost <b>{{ fmt_usd(m.total_cost_monthly) }}/mo</b></span>
+<span>Cost per success <b>{{ fmt_usd(m.cost_per_success_overall or 0, 3) }}</b></span><span>What-if savings <b>{{ fmt_usd(m.whatif_savings_monthly) }}/mo</b></span>
+{% elif key == 'rates' %}
+<span>Invoiced AI spend <b>{{ fmt_usd(m.spend_monthly) }}/mo</b></span><span>Verifiable <b>{{ fmt_usd(m.verifiable_spend_monthly) }}/mo</b></span>
+<span>Cannot be checked <b>{{ fmt_usd(m.unverifiable_monthly) }}/mo</b></span><span>Above {{ m.acceptable_markup }}x list <b>{{ fmt_usd(m.excess_monthly) }}/mo</b></span>
+{% elif key == 'business_case' %}
+<span>3-year NPV <b>{{ fmt_usd(m.npv) }}</b></span><span>Payback <b>{% if m.payback_month %}month {{ m.payback_month }}{% else %}not within horizon{% endif %}</b></span>
+<span>Steady-state net <b>{{ fmt_usd(m.steady_state_monthly_net) }}/mo</b></span><span>Most sensitive to <b>{{ m.most_sensitive }}</b></span>
+{% elif key == 'hitl' %}
+<span>Recommended threshold <b>{{ '%.2f'|format(m.recommended_threshold) }}</b></span><span>Reviewed <b>{{ fmt_pct(m.review_share) }}</b></span>
+<span>Reviewers <b>{{ m.reviewers_needed }}</b> ({{ '%.1f'|format(m.reviewer_fte) }} FTE)</span><span>Total <b>{{ fmt_usd(m.total_cost_monthly) }}/mo</b></span>
+{% endif %}
+</div>
+{% if key == 'gpu' %}
+<div class="callout"><b>Reading GPU utilisation.</b> The <span class="mono">nvidia-smi</span> "utilization" number is the share of time at least one kernel was running, not how much of the GPU's compute was used: one small kernel can show 100%. DCGM's <span class="mono">SM active</span> metric shows how much of the chip is actually working. Inference GPUs get a lower bar ({{ thresholds.gpu.workloads.inference.red_below_pct|int }}% red / {{ thresholds.gpu.workloads.inference.amber_below_pct|int }}% amber, versus {{ thresholds.gpu.workloads.training.red_below_pct|int }}% / {{ thresholds.gpu.workloads.training.amber_below_pct|int }}% for training) because serving capacity needs headroom to absorb traffic peaks without missing latency targets.</div>
+{% endif %}
+{% if key == 'business_case' %}
+<div class="callout"><b>Inputs.</b> {% set i = m.inputs %}{{ '{:,.0f}'.format(i.monthly_volume) }} items/month, {{ i.baseline_handle_minutes }} min each at {{ fmt_usd(i.loaded_labor_cost_hourly) }}/h; automation {{ fmt_pct(i.automation_rate) }}, accuracy {{ fmt_pct(i.accuracy, 1) }}, {{ fmt_usd(i.cost_per_error) }} per error; review {{ fmt_pct(i.human_review_rate) }} of automated items at {{ i.review_minutes }} min; build {{ fmt_usd(i.build_cost) }}, run {{ fmt_usd(i.monthly_run_cost) }}/mo, maintenance {{ fmt_pct(i.annual_maintenance_pct) }} of build per year; {{ i.ramp_months }}-month ramp; discount rate {{ fmt_pct(i.discount_rate_annual) }}.</div>
+{% endif %}
+{{ render_findings(r.findings) }}
+{% for c in v.charts %}
+<figure id="{{ c.id }}">{{ c.svg|safe }}{% if c.caption %}<figcaption>{{ c.caption }}</figcaption>{% endif %}</figure>
+{% endfor %}
+{% for t in v.tables %}
+<details{% if loop.first %} open{% endif %}><summary>{{ t.title }}</summary>{{ render_table(t) }}</details>
+{% endfor %}
+{% endif %}
+</section>
+{% endmacro %}
+
+{% if audit_keys %}{% for k in audit_keys %}{{ render_module(k) }}{% endfor %}{% endif %}
+{% if model_keys %}{% for k in model_keys %}{{ render_module(k) }}{% endfor %}{% endif %}
+
+<section id="caveats">
+<h2>What these numbers cannot tell you</h2>
+<ul>{% for c in caveats %}<li>{{ c }}</li>{% endfor %}</ul>
+{% if data_notes %}
+<h3>Data quality notes</h3>
+<ul>{% for n in data_notes %}<li>{{ n }}</li>{% endfor %}</ul>
+{% endif %}
+</section>
+
+<section id="appendix">
+<h2>How each number was calculated</h2>
+<p>Every figure in this report traces to one of the entries below. Thresholds and assumptions come from the YAML files named under "Config"; change them and re-run to see the effect.</p>
+{% for c in calcs %}
+<div class="calc" id="{{ c.id }}">
+  <h4>{{ c.title }}</h4>
+  <div class="formula">{{ c.formula }}</div>
+  <dl>
+    <dt>Result</dt><dd>{{ c.result }}</dd>
+    {% for k, val in c.inputs.items() %}<dt>{{ k }}</dt><dd>{{ val }}</dd>{% endfor %}
+    {% if c.config_keys %}<dt>Config</dt><dd class="mono">{{ c.config_keys|join(', ') }}</dd>{% endif %}
+    {% if c.caveat %}<dt>Caveat</dt><dd>{{ c.caveat }}</dd>{% endif %}
+  </dl>
+</div>
+{% endfor %}
+</section>
+
+<footer>Produced with ai-roi-toolkit {{ version }} (MIT licence). Machine-readable results are in summary.json.</footer>
+</main>
+</body>
+</html>

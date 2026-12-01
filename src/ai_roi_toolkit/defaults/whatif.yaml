@@ -1,0 +1,17 @@
+# What-if savings for LLM usage. Each lever is applied in this order
+# (caching -> trimming -> routing -> retries) so savings are never double-counted.
+caching:
+  enabled: true
+  target_cached_share: 0.5        # assume half of input tokens can be served from cache
+trimming:
+  enabled: true
+  input_reduction_pct: 15         # prompt/context trimming removes 15% of input tokens
+routing:
+  enabled: true
+  cheap_model: small-model        # where "simple" requests are sent
+  max_input_tokens: 4000          # simple = input shorter than this...
+  use_cases: [customer-support-chat, internal-search]   # ...and in one of these use cases
+  resolution_rate_change_pts: -2.0   # assumed change in resolution rate for routed requests
+retries:
+  enabled: true
+  reduction_pct: 50               # fixing root causes removes half of retries

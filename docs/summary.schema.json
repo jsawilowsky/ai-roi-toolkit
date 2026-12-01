@@ -1,0 +1,309 @@
+{
+  "$defs": {
+    "FindingOut": {
+      "properties": {
+        "id": {
+          "description": "Stable identifier, e.g. seats-reclaim-m365-copilot",
+          "title": "Id",
+          "type": "string"
+        },
+        "module": {
+          "enum": [
+            "seats",
+            "gpu",
+            "outcomes",
+            "rates"
+          ],
+          "title": "Module",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Finding type; key into the effort table",
+          "title": "Kind",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "red",
+            "amber",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "monthly_impact_usd": {
+          "title": "Monthly Impact Usd",
+          "type": "number"
+        },
+        "impact_type": {
+          "enum": [
+            "recoverable",
+            "sunk",
+            "opportunity",
+            "none"
+          ],
+          "title": "Impact Type",
+          "type": "string"
+        },
+        "effort": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Effort",
+          "type": "string"
+        },
+        "counted_in_headline": {
+          "description": "False when the $ is already inside another finding (no double counting)",
+          "title": "Counted In Headline",
+          "type": "boolean"
+        },
+        "calc_ref": {
+          "description": "Anchor of the appendix entry explaining the number",
+          "title": "Calc Ref",
+          "type": "string"
+        },
+        "evidence": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Evidence",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "module",
+        "kind",
+        "severity",
+        "title",
+        "detail",
+        "action",
+        "monthly_impact_usd",
+        "impact_type",
+        "effort",
+        "counted_in_headline",
+        "calc_ref"
+      ],
+      "title": "FindingOut",
+      "type": "object"
+    },
+    "Headline": {
+      "properties": {
+        "recoverable_monthly_usd": {
+          "description": "Spend that stops if the actions are taken: idle seats, idle on-demand GPUs",
+          "title": "Recoverable Monthly Usd",
+          "type": "number"
+        },
+        "sunk_idle_monthly_usd": {
+          "description": "Idle reserved/committed capacity: already paid; consolidate onto it",
+          "title": "Sunk Idle Monthly Usd",
+          "type": "number"
+        },
+        "optimization_opportunity_monthly_usd": {
+          "description": "Estimated savings under stated assumptions: LLM levers, vendor markups",
+          "title": "Optimization Opportunity Monthly Usd",
+          "type": "number"
+        },
+        "total_identified_monthly_usd": {
+          "description": "Sum of the three figures above",
+          "title": "Total Identified Monthly Usd",
+          "type": "number"
+        },
+        "recoverable_annual_usd": {
+          "title": "Recoverable Annual Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "recoverable_monthly_usd",
+        "sunk_idle_monthly_usd",
+        "optimization_opportunity_monthly_usd",
+        "total_identified_monthly_usd",
+        "recoverable_annual_usd"
+      ],
+      "title": "Headline",
+      "type": "object"
+    },
+    "InputFile": {
+      "properties": {
+        "name": {
+          "description": "Logical input name, e.g. seats, gpu_metrics",
+          "title": "Name",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "rows_in": {
+          "title": "Rows In",
+          "type": "integer"
+        },
+        "rows_used": {
+          "title": "Rows Used",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "sha256",
+        "rows_in",
+        "rows_used"
+      ],
+      "title": "InputFile",
+      "type": "object"
+    },
+    "ModuleOut": {
+      "properties": {
+        "status": {
+          "enum": [
+            "ran",
+            "skipped",
+            "not_run"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "skipped_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skipped Reason"
+        },
+        "metrics": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Metrics",
+          "type": "object"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "title",
+        "question"
+      ],
+      "title": "ModuleOut",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Tool",
+      "type": "object"
+    },
+    "generated_at": {
+      "description": "ISO 8601 timestamp, UTC",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "organization": {
+      "title": "Organization",
+      "type": "string"
+    },
+    "currency": {
+      "default": "USD",
+      "title": "Currency",
+      "type": "string"
+    },
+    "inputs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/InputFile"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "headline": {
+      "$ref": "#/$defs/Headline"
+    },
+    "top_actions": {
+      "description": "Finding ids, ranked by monthly $ impact",
+      "items": {
+        "type": "string"
+      },
+      "title": "Top Actions",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/FindingOut"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "modules": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ModuleOut"
+      },
+      "title": "Modules",
+      "type": "object"
+    },
+    "caveats": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Caveats",
+      "type": "array"
+    }
+  },
+  "required": [
+    "tool",
+    "generated_at",
+    "organization",
+    "headline",
+    "top_actions",
+    "findings",
+    "modules",
+    "caveats"
+  ],
+  "title": "Summary",
+  "type": "object"
+}

@@ -1,0 +1,22 @@
+# Proposed use case: every number below is an assumption. Edit them; the report
+# shows which ones matter most (tornado) and where each one kills the project.
+name: Invoice exception handling assistant (example)
+monthly_volume: 12000             # items per month at full adoption
+baseline_handle_minutes: 9        # minutes a person spends per item today
+loaded_labor_cost_hourly: 55      # fully loaded cost per hour
+automation_rate: 0.60             # share of items the system completes end to end
+accuracy: 0.94                    # share of automated items that are correct
+cost_per_error: 40                # average cost of an error that reaches the business
+human_review_rate: 0.30           # share of automated items a person spot-checks
+review_minutes: 2                 # minutes per review
+review_catch_rate: 0.9            # share of errors a reviewer catches
+build_cost: 250000                # one-off build cost
+monthly_run_cost: 6000            # licences, inference, hosting
+annual_maintenance_pct: 0.20      # yearly maintenance as a share of build cost
+ramp_months: 6                    # months to reach full adoption (linear)
+discount_rate_annual: 0.10
+horizon_months: 36
+sensitivity_default_pct: 0.20     # tornado: +/-20% unless a range is given below
+sensitivity:
+  automation_rate: [0.40, 0.75]
+  accuracy: [0.88, 0.98]

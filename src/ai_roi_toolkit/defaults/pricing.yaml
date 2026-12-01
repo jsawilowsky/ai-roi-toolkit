@@ -1,0 +1,22 @@
+# ILLUSTRATIVE PRICES - NOT A QUOTE. Replace with the per-1M-token list prices your
+# vendors publish for the models you actually use, and update as_of when you do.
+# The report shows a warning while illustrative is true, and when as_of is stale.
+illustrative: true
+as_of: 2026-11-01
+currency: USD
+models:
+  large-model:
+    input_per_1m: 5.00
+    cached_input_per_1m: 0.50
+    output_per_1m: 25.00
+    source_url: https://example.com/replace-with-vendor-pricing-page
+  mid-model:
+    input_per_1m: 3.00
+    cached_input_per_1m: 0.30
+    output_per_1m: 15.00
+    source_url: https://example.com/replace-with-vendor-pricing-page
+  small-model:
+    input_per_1m: 0.80
+    cached_input_per_1m: 0.08
+    output_per_1m: 4.00
+    source_url: https://example.com/replace-with-vendor-pricing-page

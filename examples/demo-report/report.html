@@ -1,0 +1,3741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Spend Review - Exemplar Widgets Inc. (fictional)</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --surface: #f6f7f9; --ink: #191919; --ink-2: #555b66; --line: #e3e6ea;
+  --accent: #1757ac; --red: #c62f30; --red-bg: #fdecec; --amber: #8a5a00; --amber-bg: #fff4dc;
+  --good: #0b7a1d; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 21px; margin: 48px 0 6px; padding-top: 16px; border-top: 2px solid var(--ink); }
+h3 { font-size: 16px; margin: 28px 0 8px; }
+p { margin: 6px 0 12px; }
+.sub { color: var(--ink-2); margin: 0; }
+.q { color: var(--ink-2); font-style: italic; margin-top: 0; }
+.banner { border-left: 4px solid var(--amber); background: var(--amber-bg); padding: 10px 14px;
+  margin: 18px 0; font-size: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 8px; }
+.tile { background: var(--surface); border-radius: 8px; padding: 14px 16px; }
+.tile .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.tile .value { font-size: 26px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.tile .note { font-size: 12px; color: var(--ink-2); }
+.tile.primary { background: #e8f1fc; }
+.tile.total { background: var(--ink); color: #fff; }
+.tile.total .label, .tile.total .note { color: #c9ccd1; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 4px;
+  font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--ink-2); font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.actions td:first-child { font-weight: 700; width: 28px; }
+.actions .t { font-weight: 600; }
+.actions .d { color: var(--ink-2); font-size: 13px; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 10px;
+  background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+.sev { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: .04em; }
+.sev.red { background: var(--red-bg); color: var(--red); }
+.sev.amber { background: var(--amber-bg); color: var(--amber); }
+.sev.info { background: var(--surface); color: var(--ink-2); }
+.finding { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+.finding .head { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.finding .title { font-weight: 650; }
+.finding .amt { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.finding p { margin: 6px 0 0; font-size: 14px; }
+.finding .act { color: var(--accent); }
+.finding .meta { font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 10px 0 4px; font-size: 14px; }
+.kpis b { font-variant-numeric: tabular-nums; }
+figure { margin: 18px 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+details { margin: 10px 0; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); }
+.scroll { overflow-x: auto; }
+.note { font-size: 12.5px; color: var(--ink-2); }
+.callout { background: var(--surface); border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px; }
+.calc { border-top: 1px solid var(--line); padding: 12px 0; }
+.calc h4 { margin: 0 0 4px; font-size: 14.5px; }
+.calc code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.calc .formula { background: var(--surface); padding: 8px 10px; border-radius: 6px; margin: 6px 0;
+  font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; }
+.calc dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 13px; margin: 6px 0; }
+.calc dt { color: var(--ink-2); }
+.calc dd { margin: 0; }
+.models { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+footer { margin-top: 56px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+a { color: var(--accent); }
+@media (max-width: 760px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .models { grid-template-columns: 1fr; }
+  h1 { font-size: 23px; }
+}
+@media print {
+  main { max-width: none; padding: 0; }
+  h2 { break-before: page; }
+  #summary h2, h2:first-of-type { break-before: auto; }
+  details { display: block; }
+  details > summary { display: none; }
+  details:not([open]) > *:not(summary) { display: block; }
+  figure, .finding, tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="sub">AI spend review</p>
+  <h1>Exemplar Widgets Inc. (fictional)</h1>
+  <p class="sub">Generated 01 December 2026 23:26 UTC &middot; ai-roi-toolkit 0.1.0</p>
+</header>
+<div class="banner"><b>Note on prices.</b> Token prices are ILLUSTRATIVE placeholders (pricing.yaml has illustrative: true). Replace them with your vendors&#39; current list prices.</div>
+<section id="summary">
+<h2 style="border-top:none;margin-top:24px;padding-top:0">Executive summary</h2>
+<p class="q">What are we actually getting for our AI spend?</p>
+<div class="tiles">
+  <div class="tile primary"><div class="label">Recoverable now</div>
+    <div class="value">$29,407<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">$352,879 a year. Unused seats and idle pay-as-you-go GPUs.</div></div>
+  <div class="tile"><div class="label">Already paid, sitting idle</div>
+    <div class="value">$6,602<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">Reserved GPU capacity. Not cash back: move work onto it instead of buying more.</div></div>
+  <div class="tile"><div class="label">Optimisation opportunity</div>
+    <div class="value">$6,064<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">Estimates under stated assumptions: LLM usage levers and vendor markups.</div></div>
+  <div class="tile total"><div class="label">Total identified</div>
+    <div class="value">$42,073<span style="font-size:14px;font-weight:500">/mo</span></div>
+    <div class="note">Sum of the three. Only the first is a firm saving.</div></div>
+</div>
+
+<h3>Top actions, ranked by monthly impact</h3>
+<table class="actions">
+<thead><tr><th>#</th><th>Action</th><th class="n">Per month</th><th class="n">Per year</th><th>Type</th><th>Effort</th></tr></thead>
+<tbody>
+<tr><td>1</td>
+<td><div class="t">Shut down 8 on-demand GPUs nights and weekends</div><div class="d">Add scheduled shutdown or scale-to-zero autoscaling outside working hours. <a href="#gpu-idle-hour-cost">How calculated</a></div></td>
+<td class="n">$14,690</td><td class="n">$176,280</td>
+<td><span class="pill">Recoverable now</span></td><td><span class="pill">low</span></td></tr>
+<tr><td>2</td>
+<td><div class="t">Reclaim 239 unused M365 Copilot seats</div><div class="d">Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy. <a href="#seats-idle-cost">How calculated</a></div></td>
+<td class="n">$7,170</td><td class="n">$86,040</td>
+<td><span class="pill">Recoverable now</span></td><td><span class="pill">low</span></td></tr>
+<tr><td>3</td>
+<td><div class="t">Put idle reserved/committed GPUs to work</div><div class="d">Move on-demand or queued work onto this capacity before buying more; reduce the commitment at renewal if it stays idle. <a href="#gpu-idle-hour-cost">How calculated</a></div></td>
+<td class="n">$4,432</td><td class="n">$53,179</td>
+<td><span class="pill">Already paid - consolidate</span></td><td><span class="pill">high</span></td></tr>
+</tbody></table>
+
+<h3>Also needs attention (no dollar estimate)</h3>
+<ul>
+<li><span class="sev amber">amber</span> <b>2 inference GPUs look busy but are inefficient.</b> Profile the serving stack: increase batch size or concurrency, use a smaller GPU or MIG partition, or co-locate another model.</li>
+<li><span class="sev amber">amber</span> <b>Cannot verify what InsightDesk AI (fictional) charges per unit of AI usage.</b> Require usage reporting (model and token counts) as a condition of renewal.</li>
+</ul>
+
+<h3>Proposed use cases</h3>
+<div class="models">
+<div class="callout"><b>Invoice exception handling assistant (example)</b><br>
+3-year NPV <b>$663,413</b>, payback in <b>month 11</b>.
+Most sensitive to <b>automation rate</b>. <a href="#business_case">Details and kill criteria</a></div>
+<div class="callout"><b>Claims document classification (example)</b><br>
+Auto-approve above <b>0.90</b> confidence; send 46% to review with <b>8 reviewers</b>.
+Expected total cost $79,119/mo. <a href="#hitl">Details</a></div>
+</div>
+</section>
+
+
+
+
+<section id="seats">
+<h2>AI seat utilisation</h2>
+<p class="q">How many of the AI licences we pay for are used, and what do idle ones cost?</p>
+<div class="kpis">
+<span>Paid seats <b>2,087</b></span><span>Active in 30 days <b>1,759</b> (84%)</span>
+<span>Seat spend <b>$79,068/mo</b></span><span>Idle <b>$11,775/mo</b></span><span>Seats to reclaim <b>328</b></span>
+</div>
+<div class="finding" id="finding-seats-reclaim-m365-copilot">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Reclaim 239 unused M365 Copilot seats</span></div>
+  <div class="amt">$7,170/mo</div></div>
+  <p>239 of 1,180 seats (20%) had no activity in 30 days. Highest inactive share: Legal 38%, Marketing 26%, IT 21%. Includes 25 purchased seats never assigned to anyone.</p>
+  <p class="act"><b>Action:</b> Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; <a href="#seats-idle-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-seats-reclaim-chatgpt-enterprise">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Reclaim 36 unused ChatGPT Enterprise seats</span></div>
+  <div class="amt">$2,160/mo</div></div>
+  <p>36 of 230 seats (16%) had no activity in 30 days. Highest inactive share: Marketing 20%, Customer Support 17%, Operations 15%.</p>
+  <p class="act"><b>Action:</b> Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; <a href="#seats-idle-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-seats-reclaim-github-copilot">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Reclaim 35 unused GitHub Copilot seats</span></div>
+  <div class="amt">$1,365/mo</div></div>
+  <p>35 of 512 seats (7%) had no activity in 30 days. Highest inactive share: Product 19%, Engineering 6%, IT 4%.</p>
+  <p class="act"><b>Action:</b> Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; <a href="#seats-idle-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-seats-reclaim-claude-enterprise">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Reclaim 18 unused Claude Enterprise seats</span></div>
+  <div class="amt">$1,080/mo</div></div>
+  <p>18 of 165 seats (11%) had no activity in 30 days. Highest inactive share: Finance 22%, Product 14%, Engineering 10%.</p>
+  <p class="act"><b>Action:</b> Remove or reassign these seats before the next renewal; introduce a 30-day inactivity reclaim policy.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; <a href="#seats-idle-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-seats-hotspot-m365-copilot-legal">
+  <div class="head"><div><span class="sev red">red</span> <span class="title">38% of M365 Copilot seats in Legal unused</span></div>
+  <div class="amt">$690/mo</div></div>
+  <p>23 of 60 seats inactive for 30 days, costing $690 a month. Low adoption in one team usually means the tool does not fit its work, or nobody showed them how.</p>
+  <p class="act"><b>Action:</b> Ask Legal leadership whether the tool fits their work; reclaim seats or run targeted enablement.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; already included in another finding, not added to totals &middot; <a href="#seats-idle-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-seats-hotspot-m365-copilot-marketing">
+  <div class="head"><div><span class="sev red">red</span> <span class="title">26% of M365 Copilot seats in Marketing unused</span></div>
+  <div class="amt">$660/mo</div></div>
+  <p>22 of 86 seats inactive for 30 days, costing $660 a month. Low adoption in one team usually means the tool does not fit its work, or nobody showed them how.</p>
+  <p class="act"><b>Action:</b> Ask Marketing leadership whether the tool fits their work; reclaim seats or run targeted enablement.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; already included in another finding, not added to totals &middot; <a href="#seats-idle-cost">how calculated</a></div>
+</div>
+
+<figure id="seats-funnel"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="669.5375pt" height="278.971469pt" viewBox="0 0 669.5375 278.971469" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:03.694884</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 278.971469 
+L 669.5375 278.971469 
+L 669.5375 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 104.3375 240.07225 
+L 662.3375 240.07225 
+L 662.3375 23.85625 
+L 104.3375 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 104.3375 240.07225 
+L 104.3375 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="104.3375" y="253.25975" transform="rotate(-0 104.3375 253.25975)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 179.998517 240.07225 
+L 179.998517 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="179.998517" y="253.25975" transform="rotate(-0 179.998517 253.25975)">200</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 255.659534 240.07225 
+L 255.659534 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="255.659534" y="253.25975" transform="rotate(-0 255.659534 253.25975)">400</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 331.320551 240.07225 
+L 331.320551 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="331.320551" y="253.25975" transform="rotate(-0 331.320551 253.25975)">600</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 406.981568 240.07225 
+L 406.981568 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="406.981568" y="253.25975" transform="rotate(-0 406.981568 253.25975)">800</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 482.642585 240.07225 
+L 482.642585 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="482.642585" y="253.25975" transform="rotate(-0 482.642585 253.25975)">1000</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 558.303602 240.07225 
+L 558.303602 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="558.303602" y="253.25975" transform="rotate(-0 558.303602 253.25975)">1200</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 633.964619 240.07225 
+L 633.964619 23.85625 
+" clip-path="url(#p474e8d1c72)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="633.964619" y="253.25975" transform="rotate(-0 633.964619 253.25975)">1400</text>
+     </g>
+    </g>
+    <g id="text_9">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="383.3375" y="269.359359" transform="rotate(-0 383.3375 269.359359)">Seats</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_17"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="100.8375" y="215.642225" transform="rotate(-0 100.8375 215.642225)">Claude Enterprise</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_18"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="100.8375" y="163.086075" transform="rotate(-0 100.8375 163.086075)">ChatGPT Enterprise</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_19"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="100.8375" y="110.529925" transform="rotate(-0 100.8375 110.529925)">GitHub Copilot</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_20"/>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="100.8375" y="57.973775" transform="rotate(-0 100.8375 57.973775)">M365 Copilot</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 104.3375 200.287245 
+L 166.757839 200.287245 
+L 166.757839 191.352699 
+L 104.3375 191.352699 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #84b9f3"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 104.3375 147.731095 
+L 191.347669 147.731095 
+L 191.347669 138.796549 
+L 104.3375 138.796549 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #84b9f3"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 104.3375 95.174945 
+L 298.029703 95.174945 
+L 298.029703 86.2404 
+L 104.3375 86.2404 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #84b9f3"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 104.3375 42.618795 
+L 550.7375 42.618795 
+L 550.7375 33.68425 
+L 104.3375 33.68425 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #84b9f3"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 104.3375 210.272913 
+L 159.948347 210.272913 
+L 159.948347 201.338368 
+L 104.3375 201.338368 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #338ced"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 104.3375 157.716763 
+L 177.728686 157.716763 
+L 177.728686 148.782218 
+L 104.3375 148.782218 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #338ced"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 104.3375 105.160614 
+L 284.789025 105.160614 
+L 284.789025 96.226068 
+L 104.3375 96.226068 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #338ced"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 104.3375 52.604464 
+L 460.322585 52.604464 
+L 460.322585 43.669918 
+L 104.3375 43.669918 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #338ced"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 104.3375 220.258582 
+L 142.168008 220.258582 
+L 142.168008 211.324036 
+L 104.3375 211.324036 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #2370cd"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 104.3375 167.702432 
+L 156.165297 167.702432 
+L 156.165297 158.767886 
+L 104.3375 158.767886 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #2370cd"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 104.3375 115.146282 
+L 262.09072 115.146282 
+L 262.09072 106.211737 
+L 104.3375 106.211737 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #2370cd"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 104.3375 62.590132 
+L 326.402585 62.590132 
+L 326.402585 53.655587 
+L 104.3375 53.655587 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #2370cd"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 104.3375 230.24425 
+L 121.361229 230.24425 
+L 121.361229 221.309705 
+L 104.3375 221.309705 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #0f4a96"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 104.3375 177.6881 
+L 125.90089 177.6881 
+L 125.90089 168.753555 
+L 104.3375 168.753555 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #0f4a96"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 104.3375 125.131951 
+L 196.265636 125.131951 
+L 196.265636 116.197405 
+L 104.3375 116.197405 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #0f4a96"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 104.3375 72.575801 
+L 184.538178 72.575801 
+L 184.538178 63.641255 
+L 104.3375 63.641255 
+z
+" clip-path="url(#p474e8d1c72)" style="fill: #0f4a96"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 104.3375 240.07225 
+L 104.3375 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 104.3375 240.07225 
+L 662.3375 240.07225 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="166.757839" y="198.730128" transform="rotate(-0 166.757839 198.730128)">  165</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="191.347669" y="146.173978" transform="rotate(-0 191.347669 146.173978)">  230</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="298.029703" y="93.617829" transform="rotate(-0 298.029703 93.617829)">  512</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="550.7375" y="41.061679" transform="rotate(-0 550.7375 41.061679)">  1,180</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="159.948347" y="208.715797" transform="rotate(-0 159.948347 208.715797)">  147 (89%)</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="177.728686" y="156.159647" transform="rotate(-0 177.728686 156.159647)">  194 (84%)</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="284.789025" y="103.603497" transform="rotate(-0 284.789025 103.603497)">  477 (93%)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="460.322585" y="51.047347" transform="rotate(-0 460.322585 51.047347)">  941 (80%)</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="142.168008" y="218.701465" transform="rotate(-0 142.168008 218.701465)">  100 (61%)</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="156.165297" y="166.145315" transform="rotate(-0 156.165297 166.145315)">  137 (60%)</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="262.09072" y="113.589166" transform="rotate(-0 262.09072 113.589166)">  417 (81%)</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="326.402585" y="61.033016" transform="rotate(-0 326.402585 61.033016)">  587 (50%)</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="121.361229" y="228.687134" transform="rotate(-0 121.361229 228.687134)">  45 (27%)</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="125.90089" y="176.130984" transform="rotate(-0 125.90089 176.130984)">  57 (25%)</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="196.265636" y="123.574834" transform="rotate(-0 196.265636 123.574834)">  243 (47%)</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="184.538178" y="71.018684" transform="rotate(-0 184.538178 71.018684)">  212 (18%)</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="104.3375" y="17.85625" transform="rotate(-0 104.3375 17.85625)">Adoption funnel by product</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_21">
+     <path d="M 465.805 217.262875 
+L 481.805 217.262875 
+L 481.805 211.662875 
+L 465.805 211.662875 
+z
+" style="fill: #84b9f3"/>
+    </g>
+    <g id="text_31">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="488.205" y="217.262875" transform="rotate(-0 488.205 217.262875)">Paid</text>
+    </g>
+    <g id="patch_22">
+     <path d="M 465.805 230.942563 
+L 481.805 230.942563 
+L 481.805 225.342563 
+L 465.805 225.342563 
+z
+" style="fill: #338ced"/>
+    </g>
+    <g id="text_32">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="488.205" y="230.942563" transform="rotate(-0 488.205 230.942563)">Active (1+ day)</text>
+    </g>
+    <g id="patch_23">
+     <path d="M 560.505 217.262875 
+L 576.505 217.262875 
+L 576.505 211.662875 
+L 560.505 211.662875 
+z
+" style="fill: #2370cd"/>
+    </g>
+    <g id="text_33">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="582.905" y="217.262875" transform="rotate(-0 582.905 217.262875)">Regular+ (5+ days)</text>
+    </g>
+    <g id="patch_24">
+     <path d="M 560.505 230.942563 
+L 576.505 230.942563 
+L 576.505 225.342563 
+L 560.505 225.342563 
+z
+" style="fill: #0f4a96"/>
+    </g>
+    <g id="text_34">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="582.905" y="230.942563" transform="rotate(-0 582.905 230.942563)">Power (15+ days)</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p474e8d1c72">
+   <rect x="104.3375" y="23.85625" width="558" height="216.216"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Each bar is a share of paid seats. The gap between Paid and Active is the reclaimable spend.</figcaption></figure>
+<details open><summary>Seats by product</summary><div class="scroll"><table>
+<thead><tr><th>Product</th><th class="n">Paid</th><th class="n">Active</th><th class="n">Inactive</th><th class="n">Light</th><th class="n">Regular</th><th class="n">Power</th><th class="n">Inactive %</th><th class="n">Spend /mo</th><th class="n">Idle /mo</th></tr></thead>
+<tbody><tr><td>M365 Copilot</td><td class="n">1,180</td><td class="n">941</td><td class="n">239</td><td class="n">354</td><td class="n">375</td><td class="n">212</td><td class="n">20%</td><td class="n">$35,400</td><td class="n">$7,170</td></tr><tr><td>ChatGPT Enterprise</td><td class="n">230</td><td class="n">194</td><td class="n">36</td><td class="n">57</td><td class="n">80</td><td class="n">57</td><td class="n">16%</td><td class="n">$13,800</td><td class="n">$2,160</td></tr><tr><td>GitHub Copilot</td><td class="n">512</td><td class="n">477</td><td class="n">35</td><td class="n">60</td><td class="n">174</td><td class="n">243</td><td class="n">7%</td><td class="n">$19,968</td><td class="n">$1,365</td></tr><tr><td>Claude Enterprise</td><td class="n">165</td><td class="n">147</td><td class="n">18</td><td class="n">47</td><td class="n">55</td><td class="n">45</td><td class="n">11%</td><td class="n">$9,900</td><td class="n">$1,080</td></tr></tbody>
+</table></div>
+</details>
+<details><summary>Lowest adoption: product x department (10 worst)</summary><div class="scroll"><table>
+<thead><tr><th>Product</th><th>Department</th><th class="n">Paid</th><th class="n">Inactive</th><th class="n">Inactive %</th><th class="n">Idle /mo</th></tr></thead>
+<tbody><tr><td>M365 Copilot</td><td>Unassigned</td><td class="n">25</td><td class="n">25</td><td class="n">100%</td><td class="n">$750</td></tr><tr><td>M365 Copilot</td><td>Legal</td><td class="n">60</td><td class="n">23</td><td class="n">38%</td><td class="n">$690</td></tr><tr><td>M365 Copilot</td><td>Marketing</td><td class="n">86</td><td class="n">22</td><td class="n">26%</td><td class="n">$660</td></tr><tr><td>Claude Enterprise</td><td>Finance</td><td class="n">18</td><td class="n">4</td><td class="n">22%</td><td class="n">$240</td></tr><tr><td>M365 Copilot</td><td>IT</td><td class="n">57</td><td class="n">12</td><td class="n">21%</td><td class="n">$360</td></tr><tr><td>ChatGPT Enterprise</td><td>Marketing</td><td class="n">64</td><td class="n">13</td><td class="n">20%</td><td class="n">$780</td></tr><tr><td>M365 Copilot</td><td>Product</td><td class="n">80</td><td class="n">16</td><td class="n">20%</td><td class="n">$480</td></tr><tr><td>M365 Copilot</td><td>Sales</td><td class="n">166</td><td class="n">32</td><td class="n">19%</td><td class="n">$960</td></tr><tr><td>GitHub Copilot</td><td>Product</td><td class="n">21</td><td class="n">4</td><td class="n">19%</td><td class="n">$156</td></tr><tr><td>M365 Copilot</td><td>Operations</td><td class="n">140</td><td class="n">24</td><td class="n">17%</td><td class="n">$720</td></tr></tbody>
+</table></div>
+<p class="note">Groups with fewer than 10 seats are not shown.</p></details>
+</section>
+<section id="gpu">
+<h2>GPU utilisation</h2>
+<p class="q">How much of the GPU capacity we pay for does useful work?</p>
+<div class="kpis">
+<span>GPUs <b>32</b> over <b>28 days</b></span><span>Spend <b>$71,297/mo</b></span>
+<span>Avg util while allocated <b>43%</b></span>
+<span>Idle on-demand <b>$17,632/mo</b></span><span>Idle reserved/committed <b>$6,602/mo</b></span>
+</div>
+<div class="callout"><b>Reading GPU utilisation.</b> The <span class="mono">nvidia-smi</span> "utilization" number is the share of time at least one kernel was running, not how much of the GPU's compute was used: one small kernel can show 100%. DCGM's <span class="mono">SM active</span> metric shows how much of the chip is actually working. Inference GPUs get a lower bar (15% red / 40% amber, versus 30% / 60% for training) because serving capacity needs headroom to absorb traffic peaks without missing latency targets.</div>
+<div class="finding" id="finding-gpu-offhours-ondemand">
+  <div class="head"><div><span class="sev red">red</span> <span class="title">Shut down 8 on-demand GPUs nights and weekends</span></div>
+  <div class="amt">$14,690/mo</div></div>
+  <p>gpu-d-0, gpu-d-1, gpu-d-2, gpu-d-3, gpu-d-4, gpu-d-5 and 2 more (node gpu-d) sat idle for 100% of off-hours (nights and weekends) while still billed by the hour.</p>
+  <p class="act"><b>Action:</b> Add scheduled shutdown or scale-to-zero autoscaling outside working hours.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; <a href="#gpu-idle-hour-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-gpu-ondemand-idle">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Release idle on-demand GPU-hours</span></div>
+  <div class="amt">$2,942/mo</div></div>
+  <p>On-demand GPUs were idle (util &lt; 5%) for hours not covered by the off-hours schedule.</p>
+  <p class="act"><b>Action:</b> Release on-demand instances when jobs finish; set idle-timeout policies.</p>
+  <div class="meta">Recoverable now &middot; effort low &middot; <a href="#gpu-idle-hour-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-gpu-committed-offhours">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">4 reserved GPUs idle every weekend</span></div>
+  <div class="amt">$2,171/mo</div></div>
+  <p>gpu-a-4, gpu-a-5, gpu-a-6, gpu-a-7 were idle on 4 of 4 weekends observed, busy on weekdays. This capacity is already paid for, so switching it off saves nothing.</p>
+  <p class="act"><b>Action:</b> Schedule batch jobs, evaluations or dev work onto these GPUs at weekends instead of buying on-demand capacity; right-size the next reservation.</p>
+  <div class="meta">Already paid - consolidate &middot; effort high &middot; <a href="#gpu-idle-hour-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-gpu-committed-idle">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Put idle reserved/committed GPUs to work</span></div>
+  <div class="amt">$4,432/mo</div></div>
+  <p>Reserved or committed GPU-hours went unused. 2 GPU(s) were idle around the clock: gpu-c-6, gpu-c-7.</p>
+  <p class="act"><b>Action:</b> Move on-demand or queued work onto this capacity before buying more; reduce the commitment at renewal if it stays idle.</p>
+  <div class="meta">Already paid - consolidate &middot; effort high &middot; <a href="#gpu-idle-hour-cost">how calculated</a></div>
+</div>
+<div class="finding" id="finding-gpu-inefficient">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">2 inference GPUs look busy but are inefficient</span></div>
+  <div class="amt"></div></div>
+  <p>gpu-b-0, gpu-b-1 report 90% utilisation but only 24% SM activity: the GPU is &#39;on&#39; but most of its compute is unused.</p>
+  <p class="act"><b>Action:</b> Profile the serving stack: increase batch size or concurrency, use a smaller GPU or MIG partition, or co-locate another model.</p>
+  <div class="meta">No direct $ estimate &middot; effort medium &middot; <a href="#gpu-inefficient">how calculated</a></div>
+</div>
+
+<figure id="gpu-heatmap"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="612.923787pt" height="217.987469pt" viewBox="0 0 612.923787 217.987469" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:03.882078</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 217.987469 
+L 612.923787 217.987469 
+L 612.923787 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 31.998438 179.08825 
+L 562.098437 179.08825 
+L 562.098437 23.85625 
+L 31.998438 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g clip-path="url(#p2f7443a0c1)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAuEAAADYCAYAAABFqj3eAAAFUklEQVR4nO3YsbHUMBRAUclrmCGnAzLaIKJAWqEUyiAlgL8mICX99zH4nAbeymvJ196fvny/1pCX59jotfcemz3lMbjkxzE3GwDgbwZTdEkjAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiJ3Hnhv+85qb/Xbo9WMPXm8AAP4NvoQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBATIQDAEBMhAMAQEyEAwBA7Pzwfq7DH3uPzX65rpG5x+Caz8FXrmNu2cQ+f3w3/RMI3HVLzzw51hp6ZK21Zs/vr99+zA3nFl4m99bcaAAAuCcRDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAsfPNY48Nfz7HRq9jz6z7Mfjac82Nhlc3d5Ld0+R5csf/+hhctGcH/7PJ88SXcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIidk8P3Hhx+Dc4eMnm5uY+p++yGW3qtZV/fxeT97R6D1+FLOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMREOAAAxEQ4AADERDgAAMTO6xocPvgK8Bxa98tzZu5aaz28chEYPFLG7OkfQGbqv57cV3fc09zHMXiAyzIAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACIiXAAAIiJcAAAiIlwAACInXvPDf/1nJx9jcw9Bi/4zIq5m6k7fGhL/zF4jtK64zl63XHREPAlHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGIiHAAAYiIcAABiIhwAAGK/AYzAMtgNufLuAAAAAElFTkSuQmCC" id="imageb84f40922e" transform="scale(1 -1) translate(0 -155.52)" x="31.68" y="-23.587469" width="530.64" height="155.52"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="43.042188" y="192.27575" transform="rotate(-0 43.042188 192.27575)">00</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="87.217187" y="192.27575" transform="rotate(-0 87.217187 192.27575)">02</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="131.392187" y="192.27575" transform="rotate(-0 131.392187 192.27575)">04</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="175.567187" y="192.27575" transform="rotate(-0 175.567187 192.27575)">06</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="219.742187" y="192.27575" transform="rotate(-0 219.742187 192.27575)">08</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="263.917187" y="192.27575" transform="rotate(-0 263.917187 192.27575)">10</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7"/>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="308.092187" y="192.27575" transform="rotate(-0 308.092187 192.27575)">12</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="352.267187" y="192.27575" transform="rotate(-0 352.267187 192.27575)">14</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_9"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="396.442187" y="192.27575" transform="rotate(-0 396.442187 192.27575)">16</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_10"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="440.617187" y="192.27575" transform="rotate(-0 440.617187 192.27575)">18</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_11"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="484.792187" y="192.27575" transform="rotate(-0 484.792187 192.27575)">20</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_12"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="528.967187" y="192.27575" transform="rotate(-0 528.967187 192.27575)">22</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="297.048437" y="208.375359" transform="rotate(-0 297.048437 208.375359)">Hour of day</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="28.498438" y="39.788" transform="rotate(-0 28.498438 39.788)">Mon</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="28.498438" y="61.964" transform="rotate(-0 28.498438 61.964)">Tue</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_16">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="28.498438" y="84.14" transform="rotate(-0 28.498438 84.14)">Wed</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16"/>
+     <g id="text_17">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="28.498438" y="106.316" transform="rotate(-0 28.498438 106.316)">Thu</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17"/>
+     <g id="text_18">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="28.498438" y="128.492" transform="rotate(-0 28.498438 128.492)">Fri</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_18"/>
+     <g id="text_19">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="28.498438" y="150.668" transform="rotate(-0 28.498438 150.668)">Sat</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19"/>
+     <g id="text_20">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="28.498438" y="172.844" transform="rotate(-0 28.498438 172.844)">Sun</text>
+     </g>
+    </g>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="31.998438" y="17.85625" transform="rotate(-0 31.998438 17.85625)">Share of GPU-hours idle (util &lt; idle threshold), fleet-wide</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_3">
+    <path d="M 573.258437 179.08825 
+L 581.020037 179.08825 
+L 581.020037 23.85625 
+L 573.258437 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3"/>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_8">
+     <g id="line2d_20"/>
+     <g id="text_22">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="584.520037" y="182.96325" transform="rotate(-0 584.520037 182.96325)">0%</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_21"/>
+     <g id="text_23">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="584.520037" y="151.91685" transform="rotate(-0 584.520037 151.91685)">20%</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_22"/>
+     <g id="text_24">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="584.520037" y="120.87045" transform="rotate(-0 584.520037 120.87045)">40%</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_23"/>
+     <g id="text_25">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="584.520037" y="89.82405" transform="rotate(-0 584.520037 89.82405)">60%</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_24"/>
+     <g id="text_26">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="584.520037" y="58.77765" transform="rotate(-0 584.520037 58.77765)">80%</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_25"/>
+     <g id="text_27">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="584.520037" y="27.73125" transform="rotate(-0 584.520037 27.73125)">100%</text>
+     </g>
+    </g>
+   </g>
+   <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAAsAAADYCAYAAAA9BhmnAAABQ0lEQVR4nO2XsQ0DMQwDmcD7T5YtMsfbqdPpigP4Qb4mBFqiKP7j9b5Oht86Y2iyADZr7zl8bVLZ44wqg/dlHVD6lg9k3YjWDVHPBEwql2gD6lkDa9oQ9SwuLOkGqWzqWQMTGhc5QJ6LliwsOsclN8XLGy3GiGiwhb3fhUWV5xnXvbBI/HMsHLd3U8yFJWBSWdQzGzfpM+pGxw6WBKqtZSTmSOLCAnDJtfLSV8l/CjxAFtgzRrRWJUPx7mDOvNOMcxANlussMOOs+TOrTCYI2kxbRyYIHzjGUj0zzoCG17pDDpA5lDn4OUYmWQdERuobgMbfvr5oaJsCD5ClOrMbv+7PY2iyIm53hza0cXsmw7TB/oA0+ypx/o68UWNfHRIV/4A6OIu57pIqd2RRU88l495ggi2cveCKxl0i0RDOFYHKa90HR9mWL0/CVgsAAAAASUVORK5CYII=" id="imagee727b085fc" transform="scale(1 -1) translate(0 -155.52)" x="573.12" y="-23.04" width="7.92" height="155.52"/>
+   <g id="LineCollection_1"/>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2f7443a0c1">
+   <rect x="31.998438" y="23.85625" width="530.1" height="155.232"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Times shown in UTC. Dark cells on nights and weekends are candidates for scheduled shutdown (on-demand) or for moving batch work (reserved).</figcaption></figure>
+<figure id="gpu-efficiency"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="617.028516pt" height="262.339469pt" viewBox="0 0 617.028516 262.339469" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:04.066773</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 262.339469 
+L 617.028516 262.339469 
+L 617.028516 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 43.485547 223.44025 
+L 601.485547 223.44025 
+L 601.485547 23.85625 
+L 43.485547 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 489.885547 223.44025 
+L 601.485547 223.44025 
+L 601.485547 143.60665 
+L 489.885547 143.60665 
+z
+" clip-path="url(#p9e5346c518)" style="fill: #fbe3d6"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 43.485547 223.44025 
+L 43.485547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="43.485547" y="236.62775" transform="rotate(-0 43.485547 236.62775)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 155.085547 223.44025 
+L 155.085547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="155.085547" y="236.62775" transform="rotate(-0 155.085547 236.62775)">20</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 266.685547 223.44025 
+L 266.685547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="266.685547" y="236.62775" transform="rotate(-0 266.685547 236.62775)">40</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 378.285547 223.44025 
+L 378.285547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="378.285547" y="236.62775" transform="rotate(-0 378.285547 236.62775)">60</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 489.885547 223.44025 
+L 489.885547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="489.885547" y="236.62775" transform="rotate(-0 489.885547 236.62775)">80</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 601.485547 223.44025 
+L 601.485547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="601.485547" y="236.62775" transform="rotate(-0 601.485547 236.62775)">100</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="322.485547" y="252.727359" transform="rotate(-0 322.485547 252.727359)">Average GPU utilisation while allocated (nvidia-smi, % of time busy)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13">
+      <path d="M 43.485547 223.44025 
+L 601.485547 223.44025 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="39.985547" y="228.284" transform="rotate(-0 39.985547 228.284)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_15">
+      <path d="M 43.485547 183.52345 
+L 601.485547 183.52345 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="39.985547" y="188.3672" transform="rotate(-0 39.985547 188.3672)">20</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_17">
+      <path d="M 43.485547 143.60665 
+L 601.485547 143.60665 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="39.985547" y="148.4504" transform="rotate(-0 39.985547 148.4504)">40</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_19">
+      <path d="M 43.485547 103.68985 
+L 601.485547 103.68985 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="39.985547" y="108.5336" transform="rotate(-0 39.985547 108.5336)">60</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_21">
+      <path d="M 43.485547 63.77305 
+L 601.485547 63.77305 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="39.985547" y="68.6168" transform="rotate(-0 39.985547 68.6168)">80</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_23">
+      <path d="M 43.485547 23.85625 
+L 601.485547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24"/>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="39.985547" y="28.7" transform="rotate(-0 39.985547 28.7)">100</text>
+     </g>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="16.8875" y="123.64825" transform="rotate(-90 16.8875 123.64825)">Average SM active (%)</text>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <path d="M 43.485547 223.44025 
+L 601.485547 23.85625 
+" clip-path="url(#p9e5346c518)" style="fill: none; stroke: #e6e6e6; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 43.485547 223.44025 
+L 43.485547 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 43.485547 223.44025 
+L 601.485547 223.44025 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(529.263672 157.34417)">busy but</text>
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(526.990547 167.023857)">inefficient</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m4365194c5c" d="M 0 3.24037 
+C 0.859356 3.24037 1.683631 2.898944 2.291288 2.291288 
+C 2.898944 1.683631 3.24037 0.859356 3.24037 0 
+C 3.24037 -0.859356 2.898944 -1.683631 2.291288 -2.291288 
+C 1.683631 -2.898944 0.859356 -3.24037 0 -3.24037 
+C -0.859356 -3.24037 -1.683631 -2.898944 -2.291288 -2.291288 
+C -2.898944 -1.683631 -3.24037 -0.859356 -3.24037 0 
+C -3.24037 0.859356 -2.898944 1.683631 -2.291288 2.291288 
+C -1.683631 2.898944 -0.859356 3.24037 0 3.24037 
+z
+" style="stroke: #ffffff; stroke-width: 1.5"/>
+    </defs>
+    <g clip-path="url(#p9e5346c518)">
+     <use xlink:href="#m4365194c5c" x="524.254652" y="99.414832" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="523.871442" y="99.751481" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="522.273627" y="100.042022" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="523.408725" y="99.984923" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="372.075721" y="138.239711" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="371.802949" y="138.493869" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="371.890551" y="138.483994" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="371.796306" y="138.421772" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="308.020933" y="152.584514" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="308.446906" y="152.309864" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="308.936817" y="152.179481" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="308.29931" y="152.350924" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="308.354114" y="152.325679" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="307.892228" y="152.603894" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="183.417333" y="188.405462" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="183.029556" y="188.500947" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="183.530676" y="188.374945" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="182.853935" y="188.547651" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="182.286386" y="188.689839" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="183.044502" y="188.498571" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="113.960449" y="208.313891" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="116.189127" y="207.838469" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="113.658406" y="208.376113" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="115.391362" y="208.000556" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="113.26108" y="208.463654" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="113.383143" y="208.43826" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="113.671277" y="208.369727" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#m4365194c5c" x="113.404109" y="208.434993" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #191919" x="535.30898" y="178.53942" transform="rotate(-0 535.30898 178.53942)">gpu-b-0, gpu-b-1</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="43.485547" y="17.85625" transform="rotate(-0 43.485547 17.85625)">Reported utilisation vs. compute actually in use</text>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="ma4b34eecfe" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #ffffff; stroke-width: 1.5"/>
+    </defs>
+    <g clip-path="url(#p9e5346c518)">
+     <use xlink:href="#ma4b34eecfe" x="545.282824" y="175.539051" style="fill: #f47230; stroke: #ffffff; stroke-width: 1.5"/>
+     <use xlink:href="#ma4b34eecfe" x="545.335136" y="175.719478" style="fill: #f47230; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="legend_1">
+    <g id="PathCollection_3">
+     <g>
+      <use xlink:href="#m4365194c5c" x="58.685547" y="36.70625" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+     </g>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="73.085547" y="38.80625" transform="rotate(-0 73.085547 38.80625)">GPU</text>
+    </g>
+    <g id="PathCollection_4">
+     <g>
+      <use xlink:href="#ma4b34eecfe" x="58.685547" y="50.385937" style="fill: #f47230; stroke: #ffffff; stroke-width: 1.5"/>
+     </g>
+    </g>
+    <g id="text_19">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="73.085547" y="52.485937" transform="rotate(-0 73.085547 52.485937)">Flagged</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9e5346c518">
+   <rect x="43.485547" y="23.85625" width="558" height="199.584"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>nvidia-smi utilisation is the share of time any kernel is running. SM active is the share of the GPU&#39;s compute units doing work. Points in the shaded corner look busy but leave most of the chip idle.</figcaption></figure>
+<details open><summary>Per-GPU view</summary><div class="scroll"><table>
+<thead><tr><th>GPU</th><th>Workload</th><th>Pricing</th><th class="n">Util %</th><th class="n">SM %</th><th>Band</th><th class="n">Off-hrs idle</th><th class="n">Idle $/mo</th><th>Flags</th></tr></thead>
+<tbody><tr><td>gpu-d-0</td><td>dev</td><td>on_demand</td><td class="n">12.6</td><td class="n">7.6</td><td>amber</td><td class="n">100%</td><td class="n">$2,207</td><td>idle nights and weekends</td></tr><tr><td>gpu-d-7</td><td>dev</td><td>on_demand</td><td class="n">12.5</td><td class="n">7.5</td><td>amber</td><td class="n">100%</td><td class="n">$2,207</td><td>idle nights and weekends</td></tr><tr><td>gpu-d-1</td><td>dev</td><td>on_demand</td><td class="n">13.0</td><td class="n">7.8</td><td>amber</td><td class="n">100%</td><td class="n">$2,206</td><td>idle nights and weekends</td></tr><tr><td>gpu-d-5</td><td>dev</td><td>on_demand</td><td class="n">12.5</td><td class="n">7.5</td><td>amber</td><td class="n">100%</td><td class="n">$2,205</td><td>idle nights and weekends</td></tr><tr><td>gpu-d-3</td><td>dev</td><td>on_demand</td><td class="n">12.9</td><td class="n">7.7</td><td>amber</td><td class="n">100%</td><td class="n">$2,203</td><td>idle nights and weekends</td></tr><tr><td>gpu-d-2</td><td>dev</td><td>on_demand</td><td class="n">12.6</td><td class="n">7.5</td><td>amber</td><td class="n">100%</td><td class="n">$2,202</td><td>idle nights and weekends</td></tr><tr><td>gpu-d-4</td><td>dev</td><td>on_demand</td><td class="n">12.5</td><td class="n">7.5</td><td>amber</td><td class="n">100%</td><td class="n">$2,201</td><td>idle nights and weekends</td></tr><tr><td>gpu-d-6</td><td>dev</td><td>on_demand</td><td class="n">12.6</td><td class="n">7.6</td><td>amber</td><td class="n">100%</td><td class="n">$2,201</td><td>idle nights and weekends</td></tr><tr><td>gpu-c-6</td><td>unassigned</td><td>committed</td><td class="n">n/a</td><td class="n">n/a</td><td>unallocated</td><td class="n">100%</td><td class="n">$2,118</td><td>idle 24/7</td></tr><tr><td>gpu-c-7</td><td>unassigned</td><td>committed</td><td class="n">n/a</td><td class="n">n/a</td><td>unallocated</td><td class="n">100%</td><td class="n">$2,118</td><td>idle 24/7</td></tr><tr><td>gpu-a-7</td><td>training</td><td>reserved</td><td class="n">58.8</td><td class="n">42.6</td><td>amber</td><td class="n">47%</td><td class="n">$543</td><td>idle weekends</td></tr><tr><td>gpu-a-6</td><td>training</td><td>reserved</td><td class="n">58.9</td><td class="n">42.6</td><td>amber</td><td class="n">47%</td><td class="n">$543</td><td>idle weekends</td></tr><tr><td>gpu-a-5</td><td>training</td><td>reserved</td><td class="n">58.8</td><td class="n">42.6</td><td>amber</td><td class="n">47%</td><td class="n">$543</td><td>idle weekends</td></tr><tr><td>gpu-a-4</td><td>training</td><td>reserved</td><td class="n">58.9</td><td class="n">42.7</td><td>amber</td><td class="n">47%</td><td class="n">$543</td><td>idle weekends</td></tr><tr><td>gpu-c-0</td><td>inference</td><td>committed</td><td class="n">25.1</td><td class="n">17.6</td><td>amber</td><td class="n">3%</td><td class="n">$39</td><td></td></tr><tr><td>gpu-c-4</td><td>inference</td><td>committed</td><td class="n">24.9</td><td class="n">17.4</td><td>amber</td><td class="n">3%</td><td class="n">$37</td><td></td></tr><tr><td>gpu-c-2</td><td>inference</td><td>committed</td><td class="n">25.1</td><td class="n">17.6</td><td>amber</td><td class="n">3%</td><td class="n">$35</td><td></td></tr><tr><td>gpu-c-1</td><td>inference</td><td>committed</td><td class="n">25.0</td><td class="n">17.5</td><td>amber</td><td class="n">2%</td><td class="n">$32</td><td></td></tr><tr><td>gpu-c-3</td><td>inference</td><td>committed</td><td class="n">25.0</td><td class="n">17.5</td><td>amber</td><td class="n">2%</td><td class="n">$28</td><td></td></tr><tr><td>gpu-c-5</td><td>inference</td><td>committed</td><td class="n">25.0</td><td class="n">17.5</td><td>amber</td><td class="n">2%</td><td class="n">$24</td><td></td></tr><tr><td>gpu-b-7</td><td>inference</td><td>reserved</td><td class="n">47.4</td><td class="n">35.5</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-b-6</td><td>inference</td><td>reserved</td><td class="n">47.5</td><td class="n">35.6</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-b-5</td><td>inference</td><td>reserved</td><td class="n">47.5</td><td class="n">35.6</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-b-4</td><td>inference</td><td>reserved</td><td class="n">47.6</td><td class="n">35.7</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-a-0</td><td>training</td><td>reserved</td><td class="n">86.2</td><td class="n">62.1</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-a-1</td><td>training</td><td>reserved</td><td class="n">86.1</td><td class="n">62.0</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-a-2</td><td>training</td><td>reserved</td><td class="n">85.8</td><td class="n">61.8</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-a-3</td><td>training</td><td>reserved</td><td class="n">86.0</td><td class="n">61.9</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-b-3</td><td>inference</td><td>reserved</td><td class="n">47.5</td><td class="n">35.6</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-b-2</td><td>inference</td><td>reserved</td><td class="n">47.4</td><td class="n">35.5</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td></td></tr><tr><td>gpu-b-1</td><td>inference</td><td>reserved</td><td class="n">89.9</td><td class="n">23.9</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td>busy-inefficient</td></tr><tr><td>gpu-b-0</td><td>inference</td><td>reserved</td><td class="n">89.9</td><td class="n">24.0</td><td>ok</td><td class="n">0%</td><td class="n">$0</td><td>busy-inefficient</td></tr></tbody>
+</table></div>
+<p class="note">Util % and SM % are time-weighted averages while allocated. Band uses the per-workload thresholds in thresholds.yaml.</p></details>
+</section>
+<section id="outcomes">
+<h2>Cost per outcome</h2>
+<p class="q">What does each successful result cost, by use case and model?</p>
+<div class="kpis">
+<span>Requests <b>180,000</b> over <b>30 days</b></span><span>LLM cost <b>$5,509/mo</b></span>
+<span>Cost per success <b>$0.038</b></span><span>What-if savings <b>$2,697/mo</b></span>
+</div>
+<div class="finding" id="finding-outcomes-hotspot-claims-triage">
+  <div class="head"><div><span class="sev red">red</span> <span class="title">claims-triage costs 5.1x more per resolved outcome</span></div>
+  <div class="amt">$1,153/mo</div></div>
+  <p>$0.151 per success vs a median of $0.029 for other use cases. Success rate 70%, 1.5 retries per request; retries account for 60% of its spend.</p>
+  <p class="act"><b>Action:</b> Find out why requests are retried (timeouts, malformed output, rate limits) and fix the cause; review whether this use case is ready for production.</p>
+  <div class="meta">Optimisation opportunity (estimate) &middot; effort medium &middot; already included in another finding, not added to totals &middot; <a href="#outcomes-cost-per-success">how calculated</a></div>
+</div>
+<div class="finding" id="finding-outcomes-lever-prompt-caching">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Prompt caching: estimated saving</span></div>
+  <div class="amt">$1,398/mo</div></div>
+  <p>Assumption: 50% of input tokens cached.</p>
+  <p class="act"><b>Action:</b> Turn on prompt caching for repeated system prompts and context.</p>
+  <div class="meta">Optimisation opportunity (estimate) &middot; effort low &middot; <a href="#outcomes-whatif">how calculated</a></div>
+</div>
+<div class="finding" id="finding-outcomes-lever-prompt-trimming">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Prompt trimming: estimated saving</span></div>
+  <div class="amt">$664/mo</div></div>
+  <p>Assumption: input tokens reduced 15%.</p>
+  <p class="act"><b>Action:</b> Trim boilerplate and unused context from prompts.</p>
+  <div class="meta">Optimisation opportunity (estimate) &middot; effort medium &middot; <a href="#outcomes-whatif">how calculated</a></div>
+</div>
+<div class="finding" id="finding-outcomes-lever-model-routing">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Model routing: estimated saving</span></div>
+  <div class="amt">$216/mo</div></div>
+  <p>Assumption: use_case in [customer-support-chat, internal-search] and input_tokens &lt; 4,000 -&gt; small-model; resolution rate -2 pts.</p>
+  <p class="act"><b>Action:</b> Route simple requests to the cheaper model after an A/B test confirms quality.</p>
+  <div class="meta">Optimisation opportunity (estimate) &middot; effort medium &middot; <a href="#outcomes-whatif">how calculated</a></div>
+</div>
+<div class="finding" id="finding-outcomes-lever-retry-reduction">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Retry reduction: estimated saving</span></div>
+  <div class="amt">$419/mo</div></div>
+  <p>Assumption: retries reduced 50%. 78% of retry spend is in claims-triage.</p>
+  <p class="act"><b>Action:</b> Fix the causes of retries, starting with claims-triage.</p>
+  <div class="meta">Optimisation opportunity (estimate) &middot; effort medium &middot; <a href="#outcomes-whatif">how calculated</a></div>
+</div>
+
+<figure id="outcomes-cost-per-success"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="686.076562pt" height="231.847469pt" viewBox="0 0 686.076562 231.847469" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:04.232666</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M -0 231.847469 
+L 686.076562 231.847469 
+L 686.076562 0 
+L -0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 120.876563 192.94825 
+L 678.876562 192.94825 
+L 678.876562 23.85625 
+L 120.876563 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 120.876563 192.94825 
+L 120.876563 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="120.876563" y="206.13575" transform="rotate(-0 120.876563 206.13575)">$0.00</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 184.552791 192.94825 
+L 184.552791 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="184.552791" y="206.13575" transform="rotate(-0 184.552791 206.13575)">$0.03</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 248.22902 192.94825 
+L 248.22902 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="248.22902" y="206.13575" transform="rotate(-0 248.22902 206.13575)">$0.05</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 311.905248 192.94825 
+L 311.905248 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="311.905248" y="206.13575" transform="rotate(-0 311.905248 206.13575)">$0.08</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 375.581477 192.94825 
+L 375.581477 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="375.581477" y="206.13575" transform="rotate(-0 375.581477 206.13575)">$0.10</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 439.257705 192.94825 
+L 439.257705 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="439.257705" y="206.13575" transform="rotate(-0 439.257705 206.13575)">$0.12</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 502.933934 192.94825 
+L 502.933934 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="502.933934" y="206.13575" transform="rotate(-0 502.933934 206.13575)">$0.15</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 566.610163 192.94825 
+L 566.610163 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="566.610163" y="206.13575" transform="rotate(-0 566.610163 206.13575)">$0.18</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_17">
+      <path d="M 630.286391 192.94825 
+L 630.286391 23.85625 
+" clip-path="url(#p11089a4779)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="630.286391" y="206.13575" transform="rotate(-0 630.286391 206.13575)">$0.20</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="399.876562" y="222.235359" transform="rotate(-0 399.876562 222.235359)">Cost per successful outcome (all request costs / successes)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_19"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="117.376563" y="180.080783" transform="rotate(-0 117.376563 180.080783)">internal-search</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_20"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="117.376563" y="146.663391" transform="rotate(-0 117.376563 146.663391)">sales-email-draft</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_21"/>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="117.376563" y="113.246" transform="rotate(-0 117.376563 113.246)">customer-support-chat</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_22"/>
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="117.376563" y="79.828609" transform="rotate(-0 117.376563 79.828609)">contract-summary</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_23"/>
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="117.376563" y="46.411217" transform="rotate(-0 117.376563 46.411217)">claims-triage</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 120.876563 185.26225 
+L 144.404903 185.26225 
+L 144.404903 165.211815 
+L 120.876563 165.211815 
+z
+" clip-path="url(#p11089a4779)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 120.876563 151.844859 
+L 186.604716 151.844859 
+L 186.604716 131.794424 
+L 120.876563 131.794424 
+z
+" clip-path="url(#p11089a4779)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 120.876563 118.427467 
+L 205.214058 118.427467 
+L 205.214058 98.377033 
+L 120.876563 98.377033 
+z
+" clip-path="url(#p11089a4779)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 120.876563 85.010076 
+L 359.36037 85.010076 
+L 359.36037 64.959641 
+L 120.876563 64.959641 
+z
+" clip-path="url(#p11089a4779)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 120.876563 51.592685 
+L 505.704149 51.592685 
+L 505.704149 31.54225 
+L 120.876563 31.54225 
+z
+" clip-path="url(#p11089a4779)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 120.876563 192.94825 
+L 120.876563 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 120.876563 192.94825 
+L 678.876562 192.94825 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="144.404903" y="178.147189" transform="rotate(-0 144.404903 178.147189)">  $0.009</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="186.604716" y="144.729798" transform="rotate(-0 186.604716 144.729798)">  $0.026</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="205.214058" y="111.312406" transform="rotate(-0 205.214058 111.312406)">  $0.033</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="359.36037" y="77.895015" transform="rotate(-0 359.36037 77.895015)">  $0.094</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="505.704149" y="44.477624" transform="rotate(-0 505.704149 44.477624)">  $0.151  (5.1x the median of the others)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="120.876563" y="17.85625" transform="rotate(-0 120.876563 17.85625)">Cost per successful outcome by use case</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p11089a4779">
+   <rect x="120.876563" y="23.85625" width="558" height="169.092"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Failed, escalated and abandoned requests still cost money, so they are included in the numerator.</figcaption></figure>
+<figure id="outcomes-whatif"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="594.264063pt" height="221.643938pt" viewBox="0 0 594.264063 221.643938" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:04.380128</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 221.643938 
+L 594.264063 221.643938 
+L 594.264063 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 29.064063 201.26425 
+L 587.064062 201.26425 
+L 587.064062 23.85625 
+L 29.064063 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="81.603024" y="212.51425" transform="rotate(-0 81.603024 212.51425)">Current</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="172.187439" y="212.51425" transform="rotate(-0 172.187439 212.51425)">Prompt caching</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="262.771855" y="212.51425" transform="rotate(-0 262.771855 212.51425)">Prompt trimming</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="353.35627" y="212.51425" transform="rotate(-0 353.35627 212.51425)">Model routing</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="443.940686" y="212.51425" transform="rotate(-0 443.940686 212.51425)">Retry reduction</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="534.525101" y="212.51425" transform="rotate(-0 534.525101 212.51425)">After all levers</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <path d="M 29.064063 201.26425 
+L 587.064062 201.26425 
+" clip-path="url(#pa59e74fe35)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="25.564063" y="206.108" transform="rotate(-0 25.564063 206.108)">$0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <path d="M 29.064063 173.2593 
+L 587.064062 173.2593 
+" clip-path="url(#pa59e74fe35)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="25.564063" y="178.10305" transform="rotate(-0 25.564063 178.10305)">$1k</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_11">
+      <path d="M 29.064063 145.25435 
+L 587.064062 145.25435 
+" clip-path="url(#pa59e74fe35)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="25.564063" y="150.0981" transform="rotate(-0 25.564063 150.0981)">$2k</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_13">
+      <path d="M 29.064063 117.2494 
+L 587.064062 117.2494 
+" clip-path="url(#pa59e74fe35)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="25.564063" y="122.09315" transform="rotate(-0 25.564063 122.09315)">$3k</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_15">
+      <path d="M 29.064063 89.24445 
+L 587.064062 89.24445 
+" clip-path="url(#pa59e74fe35)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="25.564063" y="94.0882" transform="rotate(-0 25.564063 94.0882)">$4k</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_17">
+      <path d="M 29.064063 61.2395 
+L 587.064062 61.2395 
+" clip-path="url(#pa59e74fe35)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="25.564063" y="66.08325" transform="rotate(-0 25.564063 66.08325)">$5k</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <path d="M 29.064063 33.23455 
+L 587.064062 33.23455 
+" clip-path="url(#pa59e74fe35)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="25.564063" y="38.0783" transform="rotate(-0 25.564063 38.0783)">$6k</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 54.427699 201.26425 
+L 108.778348 201.26425 
+L 108.778348 46.996424 
+L 54.427699 46.996424 
+z
+" clip-path="url(#pa59e74fe35)" style="fill: #9c9c9c"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 145.012114 46.996424 
+L 199.362764 46.996424 
+L 199.362764 86.151355 
+L 145.012114 86.151355 
+z
+" clip-path="url(#pa59e74fe35)" style="fill: #00b894"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 235.59653 86.151355 
+L 289.947179 86.151355 
+L 289.947179 104.752303 
+L 235.59653 104.752303 
+z
+" clip-path="url(#pa59e74fe35)" style="fill: #00b894"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 326.180946 104.752303 
+L 380.531595 104.752303 
+L 380.531595 110.806741 
+L 326.180946 110.806741 
+z
+" clip-path="url(#pa59e74fe35)" style="fill: #00b894"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 416.765361 110.806741 
+L 471.116011 110.806741 
+L 471.116011 122.53721 
+L 416.765361 122.53721 
+z
+" clip-path="url(#pa59e74fe35)" style="fill: #00b894"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 507.349777 201.26425 
+L 561.700426 201.26425 
+L 561.700426 122.53721 
+L 507.349777 122.53721 
+z
+" clip-path="url(#pa59e74fe35)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 29.064063 201.26425 
+L 29.064063 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 29.064063 201.26425 
+L 587.064062 201.26425 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="172.187439" y="43.911067" transform="rotate(-0 172.187439 43.911067)">-$1k</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="262.771855" y="83.065998" transform="rotate(-0 262.771855 83.065998)">-$664</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="353.35627" y="101.666947" transform="rotate(-0 353.35627 101.666947)">-$216</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="443.940686" y="107.721385" transform="rotate(-0 443.940686 107.721385)">-$419</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="81.603024" y="43.911067" transform="rotate(-0 81.603024 43.911067)">$6k</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="534.525101" y="117.877313" transform="rotate(-0 534.525101 117.877313)">$3k</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="29.064063" y="17.85625" transform="rotate(-0 29.064063 17.85625)">Monthly LLM cost: estimated effect of each lever (applied in order)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pa59e74fe35">
+   <rect x="29.064063" y="23.85625" width="558" height="177.408"/>
+  </clipPath>
+ </defs>
+</svg>
+</figure>
+<details open><summary>Cost per outcome by use case</summary><div class="scroll"><table>
+<thead><tr><th>Use case</th><th class="n">Requests</th><th class="n">Success rate</th><th class="n">Retries/req</th><th class="n">Cost /mo</th><th class="n">$/request</th><th class="n">$/success</th></tr></thead>
+<tbody><tr><td>claims-triage</td><td class="n">18,000</td><td class="n">70%</td><td class="n">1.5</td><td class="n">$1,918</td><td class="n">$0.105</td><td class="n">$0.151</td></tr><tr><td>contract-summary</td><td class="n">9,000</td><td class="n">85%</td><td class="n">0.1</td><td class="n">$725</td><td class="n">$0.079</td><td class="n">$0.094</td></tr><tr><td>customer-support-chat</td><td class="n">72,000</td><td class="n">78%</td><td class="n">0.1</td><td class="n">$1,886</td><td class="n">$0.026</td><td class="n">$0.033</td></tr><tr><td>sales-email-draft</td><td class="n">27,000</td><td class="n">80%</td><td class="n">0.1</td><td class="n">$566</td><td class="n">$0.021</td><td class="n">$0.026</td></tr><tr><td>internal-search</td><td class="n">54,000</td><td class="n">82%</td><td class="n">0.0</td><td class="n">$414</td><td class="n">$0.008</td><td class="n">$0.009</td></tr></tbody>
+</table></div>
+</details>
+<details><summary>By use case and model</summary><div class="scroll"><table>
+<thead><tr><th>Use case</th><th>Model</th><th class="n">Requests</th><th class="n">Success rate</th><th class="n">$/success</th></tr></thead>
+<tbody><tr><td>claims-triage</td><td>mid-model</td><td class="n">18,000</td><td class="n">70%</td><td class="n">$0.151</td></tr><tr><td>contract-summary</td><td>large-model</td><td class="n">9,000</td><td class="n">85%</td><td class="n">$0.094</td></tr><tr><td>customer-support-chat</td><td>mid-model</td><td class="n">72,000</td><td class="n">78%</td><td class="n">$0.033</td></tr><tr><td>sales-email-draft</td><td>mid-model</td><td class="n">27,000</td><td class="n">80%</td><td class="n">$0.026</td></tr><tr><td>internal-search</td><td>small-model</td><td class="n">54,000</td><td class="n">82%</td><td class="n">$0.009</td></tr></tbody>
+</table></div>
+</details>
+<details><summary>What-if assumptions and estimated savings</summary><div class="scroll"><table>
+<thead><tr><th>Lever</th><th>Assumption (edit in whatif.yaml)</th><th class="n">Saving /mo</th></tr></thead>
+<tbody><tr><td>Prompt caching</td><td>50% of input tokens cached</td><td class="n">$1,398</td></tr><tr><td>Prompt trimming</td><td>input tokens reduced 15%</td><td class="n">$664</td></tr><tr><td>Model routing</td><td>use_case in [customer-support-chat, internal-search] and input_tokens &lt; 4,000 -&gt; small-model; resolution rate -2 pts</td><td class="n">$216</td></tr><tr><td>Retry reduction</td><td>retries reduced 50%</td><td class="n">$419</td></tr></tbody>
+</table></div>
+<p class="note">Levers are applied in order, each to the result of the previous one.</p></details>
+</section>
+<section id="rates">
+<h2>Effective rate check</h2>
+<p class="q">Are we paying far above list price for the same models through intermediaries?</p>
+<div class="kpis">
+<span>Invoiced AI spend <b>$32,511/mo</b></span><span>Verifiable <b>$23,011/mo</b></span>
+<span>Cannot be checked <b>$9,500/mo</b></span><span>Above 1.3x list <b>$3,367/mo</b></span>
+</div>
+<div class="finding" id="finding-rates-markup-wordsmith-pro--fictional-wrapper-app">
+  <div class="head"><div><span class="sev red">red</span> <span class="title">Wordsmith Pro (fictional wrapper app) charges 8.0x list price for mid-model</span></div>
+  <div class="amt">$3,367/mo</div></div>
+  <p>Effective $49.76 per 1M tokens vs list $6.22 (wrapper; used by Marketing). Spend: $4,020/mo.</p>
+  <p class="act"><b>Action:</b> Ask the vendor what the premium buys; renegotiate, or move the workload to a direct or marketplace contract if the bundled features are not needed.</p>
+  <div class="meta">Optimisation opportunity (estimate) &middot; effort medium &middot; <a href="#rates-excess">how calculated</a></div>
+</div>
+<div class="finding" id="finding-rates-unverifiable-insightdesk-ai--fictional">
+  <div class="head"><div><span class="sev amber">amber</span> <span class="title">Cannot verify what InsightDesk AI (fictional) charges per unit of AI usage</span></div>
+  <div class="amt"></div></div>
+  <p>$9,500/mo (wrapper): underlying model not disclosed.</p>
+  <p class="act"><b>Action:</b> Require usage reporting (model and token counts) as a condition of renewal.</p>
+  <div class="meta">No direct $ estimate &middot; effort low &middot; <a href="#rates-markup">how calculated</a></div>
+</div>
+
+<figure id="rates-markup"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="830.992188pt" height="223.531469pt" viewBox="0 0 830.992188 223.531469" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:04.505330</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 223.531469 
+L 830.992188 223.531469 
+L 830.992188 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 265.792188 184.63225 
+L 823.792188 184.63225 
+L 823.792188 23.85625 
+L 265.792188 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 265.792188 184.63225 
+L 265.792188 23.85625 
+" clip-path="url(#p94ac011bb7)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="265.792188" y="197.81975" transform="rotate(-0 265.792188 197.81975)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 387.096551 184.63225 
+L 387.096551 23.85625 
+" clip-path="url(#p94ac011bb7)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="387.096551" y="197.81975" transform="rotate(-0 387.096551 197.81975)">2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 508.400914 184.63225 
+L 508.400914 23.85625 
+" clip-path="url(#p94ac011bb7)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="508.400914" y="197.81975" transform="rotate(-0 508.400914 197.81975)">4</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 629.705278 184.63225 
+L 629.705278 23.85625 
+" clip-path="url(#p94ac011bb7)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="629.705278" y="197.81975" transform="rotate(-0 629.705278 197.81975)">6</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 751.009641 184.63225 
+L 751.009641 23.85625 
+" clip-path="url(#p94ac011bb7)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="751.009641" y="197.81975" transform="rotate(-0 751.009641 197.81975)">8</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="544.792188" y="213.919359" transform="rotate(-0 544.792188 213.919359)">Effective price / list price for the same model and tokens</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_11"/>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="262.292188" y="169.988" transform="rotate(-0 262.292188 169.988)">Direct API account (direct)</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_12"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="262.292188" y="129.388" transform="rotate(-0 262.292188 129.388)">Northfield Cloud Marketplace (fictional) (marketplace)</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_13"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="262.292188" y="88.788" transform="rotate(-0 262.292188 88.788)">Brightline Reseller (fictional) (reseller)</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_14"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="262.292188" y="48.188" transform="rotate(-0 262.292188 48.188)">Wordsmith Pro (fictional wrapper app) (wrapper)</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 265.792188 177.32425 
+L 326.444372 177.32425 
+L 326.444372 152.96425 
+L 265.792188 152.96425 
+z
+" clip-path="url(#p94ac011bb7)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 265.792188 136.72425 
+L 331.296562 136.72425 
+L 331.296562 112.36425 
+L 265.792188 112.36425 
+z
+" clip-path="url(#p94ac011bb7)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 265.792188 96.12425 
+L 339.787773 96.12425 
+L 339.787773 71.76425 
+L 265.792188 71.76425 
+z
+" clip-path="url(#p94ac011bb7)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 265.792188 55.52425 
+L 751.009579 55.52425 
+L 751.009579 31.16425 
+L 265.792188 31.16425 
+z
+" clip-path="url(#p94ac011bb7)" style="fill: #f47230"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 326.444369 184.63225 
+L 326.444369 23.85625 
+" clip-path="url(#p94ac011bb7)" style="fill: none; stroke: #666666; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 344.640024 184.63225 
+L 344.640024 23.85625 
+" clip-path="url(#p94ac011bb7)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #666666"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 265.792188 184.63225 
+L 265.792188 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 265.792188 184.63225 
+L 823.792188 184.63225 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="326.444372" y="168.054406" transform="rotate(-0 326.444372 168.054406)">  1.0x</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="331.296562" y="127.454406" transform="rotate(-0 331.296562 127.454406)">  1.1x</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="339.787773" y="86.854406" transform="rotate(-0 339.787773 86.854406)">  1.2x</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="751.009579" y="46.254406" transform="rotate(-0 751.009579 46.254406)">  8.0x</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="344.640024" y="18.98425" transform="rotate(-0 344.640024 18.98425)"> acceptable 1.3x</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="265.792188" y="17.85625" transform="rotate(-0 265.792188 17.85625)">Markup over list price by vendor</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p94ac011bb7">
+   <rect x="265.792188" y="23.85625" width="558" height="160.776"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>1.0x = the provider&#39;s list price for the same model and tokens.</figcaption></figure>
+<details open><summary>Effective rate by vendor</summary><div class="scroll"><table>
+<thead><tr><th>Vendor</th><th>Channel</th><th>Model</th><th class="n">Spend /mo</th><th class="n">Paid $/1M</th><th class="n">List $/1M</th><th class="n">Markup</th><th class="n">Above acceptable /mo</th></tr></thead>
+<tbody><tr><td>Wordsmith Pro (fictional wrapper app)</td><td>wrapper</td><td>mid-model</td><td class="n">$4,020</td><td class="n">$49.76</td><td class="n">$6.22</td><td class="n">8.0x</td><td class="n">$3,367</td></tr><tr><td>Brightline Reseller (fictional)</td><td>reseller</td><td>small-model</td><td class="n">$1,549</td><td class="n">$1.53</td><td class="n">$1.26</td><td class="n">1.2x</td><td class="n">$0</td></tr><tr><td>Northfield Cloud Marketplace (fictional)</td><td>marketplace</td><td>large-model</td><td class="n">$2,676</td><td class="n">$7.94</td><td class="n">$7.35</td><td class="n">1.1x</td><td class="n">$0</td></tr><tr><td>Direct API account</td><td>direct</td><td>mid-model</td><td class="n">$14,765</td><td class="n">$5.14</td><td class="n">$5.14</td><td class="n">1.0x</td><td class="n">$0</td></tr></tbody>
+</table></div>
+</details>
+<details><summary>Spend that cannot be checked</summary><div class="scroll"><table>
+<thead><tr><th>Vendor</th><th>Channel</th><th>Why</th><th class="n">Spend /mo</th></tr></thead>
+<tbody><tr><td>InsightDesk AI (fictional)</td><td>wrapper</td><td>underlying model not disclosed</td><td class="n">$9,500</td></tr></tbody>
+</table></div>
+</details>
+</section>
+<section id="business_case">
+<h2>Business case: Invoice exception handling assistant (example)</h2>
+<p class="q">Is this proposed use case worth funding, and what would kill it?</p>
+<div class="kpis">
+<span>3-year NPV <b>$663,413</b></span><span>Payback <b>month 11</b></span>
+<span>Steady-state net <b>$32,659/mo</b></span><span>Most sensitive to <b>Automation rate</b></span>
+</div>
+<div class="callout"><b>Inputs.</b> 12,000 items/month, 9.0 min each at $55/h; automation 60%, accuracy 94.0%, $40 per error; review 30% of automated items at 2.0 min; build $250,000, run $6,000/mo, maintenance 20% of build per year; 6-month ramp; discount rate 10%.</div>
+
+<figure id="bc-cashflow"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="712.798125pt" height="324pt" viewBox="0 0 712.798125 324" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:04.702238</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 324 
+L 712.798125 324 
+L 712.798125 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 45.921875 140.750391 
+L 705.598125 140.750391 
+L 705.598125 23.85625 
+L 45.921875 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7"/>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8"/>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_9">
+      <path d="M 45.921875 116.639207 
+L 705.598125 116.639207 
+" clip-path="url(#pb6890f5157)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="121.482957" transform="rotate(-0 42.421875 121.482957)">-$200k</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_11">
+      <path d="M 45.921875 79.043579 
+L 705.598125 79.043579 
+" clip-path="url(#pb6890f5157)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="83.887329" transform="rotate(-0 42.421875 83.887329)">-$100k</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_13">
+      <path d="M 45.921875 41.447951 
+L 705.598125 41.447951 
+" clip-path="url(#pb6890f5157)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="46.291701" transform="rotate(-0 42.421875 46.291701)">$0</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 75.907159 41.447951 
+L 88.146051 41.447951 
+L 88.146051 135.437021 
+L 75.907159 135.437021 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #dc3c3d"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 92.225681 41.447951 
+L 104.464573 41.447951 
+L 104.464573 42.586748 
+L 92.225681 42.586748 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #dc3c3d"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 108.544203 41.447951 
+L 120.783094 41.447951 
+L 120.783094 39.903322 
+L 108.544203 39.903322 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 124.862725 41.447951 
+L 137.101616 41.447951 
+L 137.101616 37.219897 
+L 124.862725 37.219897 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 141.181247 41.447951 
+L 153.420138 41.447951 
+L 153.420138 34.536471 
+L 141.181247 34.536471 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 157.499769 41.447951 
+L 169.73866 41.447951 
+L 169.73866 31.853046 
+L 157.499769 31.853046 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 173.818291 41.447951 
+L 186.057182 41.447951 
+L 186.057182 29.16962 
+L 173.818291 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 190.136813 41.447951 
+L 202.375704 41.447951 
+L 202.375704 29.16962 
+L 190.136813 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 206.455335 41.447951 
+L 218.694226 41.447951 
+L 218.694226 29.16962 
+L 206.455335 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 222.773857 41.447951 
+L 235.012748 41.447951 
+L 235.012748 29.16962 
+L 222.773857 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 239.092379 41.447951 
+L 251.33127 41.447951 
+L 251.33127 29.16962 
+L 239.092379 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 255.410901 41.447951 
+L 267.649792 41.447951 
+L 267.649792 29.16962 
+L 255.410901 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 271.729423 41.447951 
+L 283.968314 41.447951 
+L 283.968314 29.16962 
+L 271.729423 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 288.047944 41.447951 
+L 300.286836 41.447951 
+L 300.286836 29.16962 
+L 288.047944 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 304.366466 41.447951 
+L 316.605358 41.447951 
+L 316.605358 29.16962 
+L 304.366466 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 320.684988 41.447951 
+L 332.92388 41.447951 
+L 332.92388 29.16962 
+L 320.684988 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 337.00351 41.447951 
+L 349.242402 41.447951 
+L 349.242402 29.16962 
+L 337.00351 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 353.322032 41.447951 
+L 365.560924 41.447951 
+L 365.560924 29.16962 
+L 353.322032 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 369.640554 41.447951 
+L 381.879446 41.447951 
+L 381.879446 29.16962 
+L 369.640554 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 385.959076 41.447951 
+L 398.197968 41.447951 
+L 398.197968 29.16962 
+L 385.959076 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 402.277598 41.447951 
+L 414.51649 41.447951 
+L 414.51649 29.16962 
+L 402.277598 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 418.59612 41.447951 
+L 430.835012 41.447951 
+L 430.835012 29.16962 
+L 418.59612 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 434.914642 41.447951 
+L 447.153534 41.447951 
+L 447.153534 29.16962 
+L 434.914642 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 451.233164 41.447951 
+L 463.472056 41.447951 
+L 463.472056 29.16962 
+L 451.233164 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 467.551686 41.447951 
+L 479.790577 41.447951 
+L 479.790577 29.16962 
+L 467.551686 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 483.870208 41.447951 
+L 496.109099 41.447951 
+L 496.109099 29.16962 
+L 483.870208 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 500.18873 41.447951 
+L 512.427621 41.447951 
+L 512.427621 29.16962 
+L 500.18873 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 516.507252 41.447951 
+L 528.746143 41.447951 
+L 528.746143 29.16962 
+L 516.507252 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 532.825774 41.447951 
+L 545.064665 41.447951 
+L 545.064665 29.16962 
+L 532.825774 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 549.144296 41.447951 
+L 561.383187 41.447951 
+L 561.383187 29.16962 
+L 549.144296 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 565.462818 41.447951 
+L 577.701709 41.447951 
+L 577.701709 29.16962 
+L 565.462818 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 581.78134 41.447951 
+L 594.020231 41.447951 
+L 594.020231 29.16962 
+L 581.78134 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 598.099862 41.447951 
+L 610.338753 41.447951 
+L 610.338753 29.16962 
+L 598.099862 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 614.418384 41.447951 
+L 626.657275 41.447951 
+L 626.657275 29.16962 
+L 614.418384 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 630.736906 41.447951 
+L 642.975797 41.447951 
+L 642.975797 29.16962 
+L 630.736906 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 647.055427 41.447951 
+L 659.294319 41.447951 
+L 659.294319 29.16962 
+L 647.055427 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 663.373949 41.447951 
+L 675.612841 41.447951 
+L 675.612841 29.16962 
+L 663.373949 29.16962 
+z
+" clip-path="url(#pb6890f5157)" style="fill: #257de0"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 45.921875 41.447951 
+L 705.598125 41.447951 
+" clip-path="url(#pb6890f5157)" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 45.921875 140.750391 
+L 45.921875 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 45.921875 140.750391 
+L 705.598125 140.750391 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="45.921875" y="17.85625" transform="rotate(-0 45.921875 17.85625)">Monthly net cash flow</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_42">
+    <path d="M 45.921875 285.100781 
+L 705.598125 285.100781 
+L 705.598125 168.206641 
+L 45.921875 168.206641 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_9">
+     <g id="line2d_16">
+      <path d="M 82.026605 285.100781 
+L 82.026605 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_17"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="82.026605" y="298.288281" transform="rotate(-0 82.026605 298.288281)">0</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_18">
+      <path d="M 163.619215 285.100781 
+L 163.619215 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_19"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="163.619215" y="298.288281" transform="rotate(-0 163.619215 298.288281)">5</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_20">
+      <path d="M 245.211824 285.100781 
+L 245.211824 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_21"/>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="245.211824" y="298.288281" transform="rotate(-0 245.211824 298.288281)">10</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_22">
+      <path d="M 326.804434 285.100781 
+L 326.804434 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_23"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="326.804434" y="298.288281" transform="rotate(-0 326.804434 298.288281)">15</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_24">
+      <path d="M 408.397044 285.100781 
+L 408.397044 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_25"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="408.397044" y="298.288281" transform="rotate(-0 408.397044 298.288281)">20</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_26">
+      <path d="M 489.989654 285.100781 
+L 489.989654 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_27"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="489.989654" y="298.288281" transform="rotate(-0 489.989654 298.288281)">25</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_28">
+      <path d="M 571.582263 285.100781 
+L 571.582263 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_29"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="571.582263" y="298.288281" transform="rotate(-0 571.582263 298.288281)">30</text>
+     </g>
+    </g>
+    <g id="xtick_16">
+     <g id="line2d_30">
+      <path d="M 653.174873 285.100781 
+L 653.174873 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_31"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="653.174873" y="298.288281" transform="rotate(-0 653.174873 298.288281)">35</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="375.76" y="314.387891" transform="rotate(-0 375.76 314.387891)">Month</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_4">
+     <g id="line2d_32">
+      <path d="M 45.921875 279.487052 
+L 705.598125 279.487052 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_33"/>
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="284.330802" transform="rotate(-0 42.421875 284.330802)">-$250k</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_34">
+      <path d="M 45.921875 254.697297 
+L 705.598125 254.697297 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_35"/>
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="259.541047" transform="rotate(-0 42.421875 259.541047)">$0</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_36">
+      <path d="M 45.921875 229.907541 
+L 705.598125 229.907541 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_37"/>
+     <g id="text_16">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="234.751291" transform="rotate(-0 42.421875 234.751291)">$250k</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_38">
+      <path d="M 45.921875 205.117786 
+L 705.598125 205.117786 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_39"/>
+     <g id="text_17">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="209.961536" transform="rotate(-0 42.421875 209.961536)">$500k</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_40">
+      <path d="M 45.921875 180.328031 
+L 705.598125 180.328031 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_41"/>
+     <g id="text_18">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="42.421875" y="185.171781" transform="rotate(-0 42.421875 185.171781)">$750k</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_42">
+    <path d="M 82.026605 279.487052 
+L 98.345127 279.787411 
+L 114.663649 279.380013 
+L 130.982171 278.264858 
+L 147.300693 276.441945 
+L 163.619215 273.911274 
+L 179.937737 270.672846 
+L 196.256259 267.434418 
+L 212.57478 264.195991 
+L 228.893302 260.957563 
+L 245.211824 257.719135 
+L 261.530346 254.480707 
+L 277.848868 251.242279 
+L 294.16739 248.003851 
+L 310.485912 244.765423 
+L 326.804434 241.526996 
+L 343.122956 238.288568 
+L 359.441478 235.05014 
+L 375.76 231.811712 
+L 392.078522 228.573284 
+L 408.397044 225.334856 
+L 424.715566 222.096428 
+L 441.034088 218.858001 
+L 457.35261 215.619573 
+L 473.671132 212.381145 
+L 489.989654 209.142717 
+L 506.308176 205.904289 
+L 522.626698 202.665861 
+L 538.94522 199.427433 
+L 555.263741 196.189006 
+L 571.582263 192.950578 
+L 587.900785 189.71215 
+L 604.219307 186.473722 
+L 620.537829 183.235294 
+L 636.856351 179.996866 
+L 653.174873 176.758439 
+L 669.493395 173.520011 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_43">
+    <path d="M 82.026605 279.487052 
+L 98.345127 279.785035 
+L 114.663649 279.384057 
+L 130.982171 278.295159 
+L 147.300693 276.52925 
+L 163.619215 274.097109 
+L 179.937737 271.00939 
+L 196.256259 267.946097 
+L 212.57478 264.907038 
+L 228.893302 261.892022 
+L 245.211824 258.900857 
+L 261.530346 255.933356 
+L 277.848868 252.98933 
+L 294.16739 250.068595 
+L 310.485912 247.170966 
+L 326.804434 244.296261 
+L 343.122956 241.444297 
+L 359.441478 238.614896 
+L 375.76 235.807878 
+L 392.078522 233.023066 
+L 408.397044 230.260285 
+L 424.715566 227.519361 
+L 441.034088 224.800121 
+L 457.35261 222.102392 
+L 473.671132 219.426005 
+L 489.989654 216.770792 
+L 506.308176 214.136584 
+L 522.626698 211.523215 
+L 538.94522 208.930521 
+L 555.263741 206.358338 
+L 571.582263 203.806503 
+L 587.900785 201.274856 
+L 604.219307 198.763237 
+L 620.537829 196.271488 
+L 636.856351 193.799451 
+L 653.174873 191.346971 
+L 669.493395 188.913892 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_44">
+    <path d="M 45.921875 254.697297 
+L 705.598125 254.697297 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_45">
+    <path d="M 261.530346 285.100781 
+L 261.530346 168.206641 
+" clip-path="url(#p88c21db5da)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #666666"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 45.921875 285.100781 
+L 45.921875 168.206641 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 45.921875 285.100781 
+L 705.598125 285.100781 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="261.530346" y="181.180239" transform="rotate(-0 261.530346 181.180239)"> payback month 11</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="45.921875" y="162.206641" transform="rotate(-0 45.921875 162.206641)">Cumulative cash flow</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_46">
+     <path d="M 587.158125 259.491406 
+L 595.158125 259.491406 
+L 603.158125 259.491406 
+" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_21">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="609.558125" y="262.291406" transform="rotate(-0 609.558125 262.291406)">Cumulative</text>
+    </g>
+    <g id="line2d_47">
+     <path d="M 587.158125 273.171094 
+L 595.158125 273.171094 
+L 603.158125 273.171094 
+" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_22">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="609.558125" y="275.971094" transform="rotate(-0 609.558125 275.971094)">Cumulative, discounted</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb6890f5157">
+   <rect x="45.921875" y="23.85625" width="659.67625" height="116.894141"/>
+  </clipPath>
+  <clipPath id="p88c21db5da">
+   <rect x="45.921875" y="168.206641" width="659.67625" height="116.894141"/>
+  </clipPath>
+ </defs>
+</svg>
+</figure>
+<figure id="bc-tornado"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="728.2575pt" height="345.499469pt" viewBox="0 0 728.2575 345.499469" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:05.090975</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 345.499469 
+L 728.2575 345.499469 
+L 728.2575 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 163.0575 306.60025 
+L 721.0575 306.60025 
+L 721.0575 23.85625 
+L 163.0575 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 188.421136 306.60025 
+L 188.421136 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="188.421136" y="319.78775" transform="rotate(-0 188.421136 319.78775)">$0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 289.395824 306.60025 
+L 289.395824 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="289.395824" y="319.78775" transform="rotate(-0 289.395824 319.78775)">$200k</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 390.370511 306.60025 
+L 390.370511 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="390.370511" y="319.78775" transform="rotate(-0 390.370511 319.78775)">$400k</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 491.345199 306.60025 
+L 491.345199 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="491.345199" y="319.78775" transform="rotate(-0 491.345199 319.78775)">$600k</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 592.319886 306.60025 
+L 592.319886 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="592.319886" y="319.78775" transform="rotate(-0 592.319886 319.78775)">$800k</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 693.294573 306.60025 
+L 693.294573 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="693.294573" y="319.78775" transform="rotate(-0 693.294573 319.78775)">$1.0M</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="442.0575" y="335.887359" transform="rotate(-0 442.0575 335.887359)">NPV (base case line; dashed = break-even)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="159.5575" y="289.59075" transform="rotate(-0 159.5575 289.59075)">Annual maintenance %  (16.0% / 24.0%)</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="159.5575" y="262.81575" transform="rotate(-0 159.5575 262.81575)">Discount rate  (8.0% / 12.0%)</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <!-- Monthly run cost  ($4,800 / $7,200) -->
+      <g style="fill: #666666" transform="translate(36.5175 236.04075)">
+       <text>
+        <tspan x="0" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">M</tspan>
+        <tspan x="7.226562" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">o</tspan>
+        <tspan x="12.023438" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">n</tspan>
+        <tspan x="16.75" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">t</tspan>
+        <tspan x="19.367188" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">h</tspan>
+        <tspan x="24.097656" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">l</tspan>
+        <tspan x="26.035156" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">y</tspan>
+        <tspan x="30.53125" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="32.78125" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">r</tspan>
+        <tspan x="35.792969" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">u</tspan>
+        <tspan x="40.523438" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">n</tspan>
+        <tspan x="45.25" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="47.5" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">c</tspan>
+        <tspan x="52.070312" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">o</tspan>
+        <tspan x="56.867188" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">s</tspan>
+        <tspan x="61.089844" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">t</tspan>
+        <tspan x="63.707031" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="65.957031" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="68.207031" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">(</tspan>
+        <tspan x="98.28125" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">7</tspan>
+        <tspan x="102.808594" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">,</tspan>
+        <tspan x="105.113281" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">2</tspan>
+        <tspan x="109.992188" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">0</tspan>
+        <tspan x="115.039062" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">0</tspan>
+        <tspan x="120.085938" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">)</tspan>
+        <tspan x="71.125" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">4</tspan>
+        <tspan x="76.214844" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">,</tspan>
+        <tspan x="80.316406" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">8</tspan>
+        <tspan x="85.40625" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">0</tspan>
+        <tspan x="90.496094" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">0</tspan>
+        <tspan x="95.585938" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">/</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16"/>
+     <g id="text_11">
+      <!-- Cost per error  ($32 / $48) -->
+      <g style="fill: #666666" transform="translate(73.1575 209.26575)">
+       <text>
+        <tspan x="0" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">C</tspan>
+        <tspan x="5.84375" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">o</tspan>
+        <tspan x="10.640625" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">s</tspan>
+        <tspan x="14.863281" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">t</tspan>
+        <tspan x="17.480469" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="19.730469" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">p</tspan>
+        <tspan x="24.628906" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">e</tspan>
+        <tspan x="29.292969" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">r</tspan>
+        <tspan x="32.304688" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="34.554688" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">e</tspan>
+        <tspan x="39.21875" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">r</tspan>
+        <tspan x="42.230469" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">r</tspan>
+        <tspan x="45.242188" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">o</tspan>
+        <tspan x="50.039062" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">r</tspan>
+        <tspan x="53.050781" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="55.300781" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="57.550781" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">(</tspan>
+        <tspan x="73.34375" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">4</tspan>
+        <tspan x="78.511719" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">8</tspan>
+        <tspan x="83.460938" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">)</tspan>
+        <tspan x="60.46875" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">3</tspan>
+        <tspan x="65.558594" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">2</tspan>
+        <tspan x="70.648438" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">/</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17"/>
+     <g id="text_12">
+      <!-- Build cost  ($200,000 / $300,000) -->
+      <g style="fill: #666666" transform="translate(42.1975 182.49075)">
+       <text>
+        <tspan x="0" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">B</tspan>
+        <tspan x="5.234375" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">u</tspan>
+        <tspan x="9.964844" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">i</tspan>
+        <tspan x="11.902344" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">l</tspan>
+        <tspan x="13.839844" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">d</tspan>
+        <tspan x="18.738281" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="20.988281" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">c</tspan>
+        <tspan x="25.558594" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">o</tspan>
+        <tspan x="30.355469" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">s</tspan>
+        <tspan x="34.578125" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">t</tspan>
+        <tspan x="37.195312" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="39.445312" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666"> </tspan>
+        <tspan x="41.695312" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">(</tspan>
+        <tspan x="81.949219" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">3</tspan>
+        <tspan x="86.890625" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">0</tspan>
+        <tspan x="91.9375" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">0</tspan>
+        <tspan x="96.984375" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">,</tspan>
+        <tspan x="99.289062" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">0</tspan>
+        <tspan x="104.335938" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">0</tspan>
+        <tspan x="109.382812" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">0</tspan>
+        <tspan x="114.429688" y="-0.828125" style="font-size: 8px; font-family: 'Inter'; fill: #666666">)</tspan>
+        <tspan x="44.613281" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">2</tspan>
+        <tspan x="49.703125" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">0</tspan>
+        <tspan x="54.792969" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">0</tspan>
+        <tspan x="59.882812" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">,</tspan>
+        <tspan x="63.984375" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">0</tspan>
+        <tspan x="69.074219" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">0</tspan>
+        <tspan x="74.164062" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">0</tspan>
+        <tspan x="79.253906" y="-0.828125" style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #666666">/</tspan>
+       </text>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_18"/>
+     <g id="text_13">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="159.5575" y="155.71575" transform="rotate(-0 159.5575 155.71575)">Monthly volume  (9,600 / 14,400)</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19"/>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="159.5575" y="128.94075" transform="rotate(-0 159.5575 128.94075)">Accuracy  (88.0% / 98.0%)</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_20"/>
+     <g id="text_15">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="159.5575" y="102.16575" transform="rotate(-0 159.5575 102.16575)">Loaded labour cost ($/h)  ($44 / $66)</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_21"/>
+     <g id="text_16">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="159.5575" y="75.39075" transform="rotate(-0 159.5575 75.39075)">Baseline handle time (min)  (7.2 / 10.8)</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_22"/>
+     <g id="text_17">
+      <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="159.5575" y="48.61575" transform="rotate(-0 159.5575 48.61575)">Automation rate  (40.0% / 75.0%)</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 523.360846 293.74825 
+L 536.481858 293.74825 
+L 536.481858 277.68325 
+L 523.360846 277.68325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 523.360846 293.74825 
+L 510.239834 293.74825 
+L 510.239834 277.68325 
+L 523.360846 277.68325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 523.360846 266.97325 
+L 537.300748 266.97325 
+L 537.300748 250.90825 
+L 523.360846 250.90825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 523.360846 266.97325 
+L 510.161474 266.97325 
+L 510.161474 250.90825 
+L 523.360846 250.90825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 523.360846 240.19825 
+L 542.255104 240.19825 
+L 542.255104 224.13325 
+L 523.360846 224.13325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 523.360846 240.19825 
+L 504.466589 240.19825 
+L 504.466589 224.13325 
+L 523.360846 224.13325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 523.360846 213.42325 
+L 559.958113 213.42325 
+L 559.958113 197.35825 
+L 523.360846 197.35825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 523.360846 213.42325 
+L 486.76358 213.42325 
+L 486.76358 197.35825 
+L 523.360846 197.35825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 523.360846 186.64825 
+L 561.72553 186.64825 
+L 561.72553 170.58325 
+L 523.360846 170.58325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 523.360846 186.64825 
+L 484.996162 186.64825 
+L 484.996162 170.58325 
+L 523.360846 170.58325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 523.360846 159.87325 
+L 399.113963 159.87325 
+L 399.113963 143.80825 
+L 523.360846 143.80825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 523.360846 159.87325 
+L 647.60773 159.87325 
+L 647.60773 143.80825 
+L 523.360846 143.80825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 523.360846 133.09825 
+L 340.374515 133.09825 
+L 340.374515 117.03325 
+L 523.360846 117.03325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 523.360846 133.09825 
+L 645.351734 133.09825 
+L 645.351734 117.03325 
+L 523.360846 117.03325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 523.360846 106.32325 
+L 362.516697 106.32325 
+L 362.516697 90.25825 
+L 523.360846 90.25825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 523.360846 106.32325 
+L 684.204996 106.32325 
+L 684.204996 90.25825 
+L 523.360846 90.25825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 523.360846 79.54825 
+L 351.027829 79.54825 
+L 351.027829 63.48325 
+L 523.360846 63.48325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 523.360846 79.54825 
+L 695.693864 79.54825 
+L 695.693864 63.48325 
+L 523.360846 63.48325 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 523.360846 52.77325 
+L 316.282708 52.77325 
+L 316.282708 36.70825 
+L 523.360846 36.70825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 523.360846 52.77325 
+L 678.66945 52.77325 
+L 678.66945 36.70825 
+L 523.360846 36.70825 
+z
+" clip-path="url(#pa306083e21)" style="fill: #257de0"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 523.360846 306.60025 
+L 523.360846 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke: #191919; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 188.421136 306.60025 
+L 188.421136 23.85625 
+" clip-path="url(#pa306083e21)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #dc3c3d"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 163.0575 306.60025 
+L 163.0575 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 163.0575 306.60025 
+L 721.0575 306.60025 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="163.0575" y="17.85625" transform="rotate(-0 163.0575 17.85625)">What moves NPV most (low value = orange, high value = blue)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pa306083e21">
+   <rect x="163.0575" y="23.85625" width="558" height="282.744"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Each bar shows NPV with one assumption at its low or high value and everything else at base.</figcaption></figure>
+<details open><summary>Kill criteria: the project goes NPV-negative if...</summary><div class="scroll"><table>
+<thead><tr><th>Assumption</th><th>Base case</th><th>NPV &lt; 0 if it</th><th>Margin of safety</th></tr></thead>
+<tbody><tr><td>Automation rate</td><td>60.0%</td><td>falls below 27.7%</td><td>54% below the base case.</td></tr><tr><td>Accuracy</td><td>94.0%</td><td>falls below 83.0%</td><td>12% below the base case.</td></tr><tr><td>Monthly volume</td><td>12,000</td><td>falls below 5,530</td><td>54% below the base case.</td></tr><tr><td>Baseline handle time (min)</td><td>9.0</td><td>falls below 5.5</td><td>39% below the base case.</td></tr><tr><td>Loaded labour cost ($/h)</td><td>$55</td><td>falls below $32</td><td>42% below the base case.</td></tr><tr><td>Cost per error</td><td>$40</td><td>rises above $113</td><td>183% above the base case.</td></tr><tr><td>Human review rate</td><td>30.0%</td><td>n/a</td><td>Not a kill risk within a plausible range (0 to 5x the base value).</td></tr><tr><td>Minutes per review</td><td>2.0</td><td>n/a</td><td>Not a kill risk within a plausible range (0 to 5x the base value).</td></tr><tr><td>Build cost</td><td>$250,000</td><td>rises above $686,521</td><td>175% above the base case.</td></tr><tr><td>Monthly run cost</td><td>$6,000</td><td>rises above $27,272</td><td>355% above the base case.</td></tr><tr><td>Annual maintenance %</td><td>20.0%</td><td>n/a</td><td>Not a kill risk within a plausible range (0 to 5x the base value).</td></tr><tr><td>Discount rate</td><td>10.0%</td><td>n/a</td><td>Not a kill risk within a plausible range (0 to 5x the base value).</td></tr></tbody>
+</table></div>
+<p class="note">Each threshold holds every other assumption at its base value.</p></details>
+</section>
+<section id="hitl">
+<h2>Human-in-the-loop staffing: Claims document classification (example)</h2>
+<p class="q">Where should the auto-approve threshold sit, and how many reviewers does it need?</p>
+<div class="kpis">
+<span>Recommended threshold <b>0.90</b></span><span>Reviewed <b>46%</b></span>
+<span>Reviewers <b>8</b> (7.6 FTE)</span><span>Total <b>$79,119/mo</b></span>
+</div>
+
+<figure id="hitl-curve"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="604.640625pt" height="251.251469pt" viewBox="0 0 604.640625 251.251469" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-01T23:26:05.298761</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 251.251469 
+L 604.640625 251.251469 
+L 604.640625 -0 
+L 0 -0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 39.440625 212.35225 
+L 597.440625 212.35225 
+L 597.440625 23.85625 
+L 39.440625 23.85625 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 64.804261 212.35225 
+L 64.804261 23.85625 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="64.804261" y="225.53975" transform="rotate(-0 64.804261 225.53975)">0.5</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 168.329308 212.35225 
+L 168.329308 23.85625 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="168.329308" y="225.53975" transform="rotate(-0 168.329308 225.53975)">0.6</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 271.854354 212.35225 
+L 271.854354 23.85625 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="271.854354" y="225.53975" transform="rotate(-0 271.854354 225.53975)">0.7</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 375.379401 212.35225 
+L 375.379401 23.85625 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="375.379401" y="225.53975" transform="rotate(-0 375.379401 225.53975)">0.8</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 478.904447 212.35225 
+L 478.904447 23.85625 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="478.904447" y="225.53975" transform="rotate(-0 478.904447 225.53975)">0.9</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 582.429493 212.35225 
+L 582.429493 23.85625 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="582.429493" y="225.53975" transform="rotate(-0 582.429493 225.53975)">1.0</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="318.440625" y="241.639359" transform="rotate(-0 318.440625 241.639359)">Auto-approve threshold (items below it go to a human)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13">
+      <path d="M 39.440625 212.35225 
+L 597.440625 212.35225 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="217.196" transform="rotate(-0 35.940625 217.196)">$0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_15">
+      <path d="M 39.440625 187.590209 
+L 597.440625 187.590209 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="192.433959" transform="rotate(-0 35.940625 192.433959)">$20k</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_17">
+      <path d="M 39.440625 162.828167 
+L 597.440625 162.828167 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="167.671917" transform="rotate(-0 35.940625 167.671917)">$40k</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_19">
+      <path d="M 39.440625 138.066126 
+L 597.440625 138.066126 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="142.909876" transform="rotate(-0 35.940625 142.909876)">$60k</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_21">
+      <path d="M 39.440625 113.304084 
+L 597.440625 113.304084 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="118.147834" transform="rotate(-0 35.940625 118.147834)">$80k</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_23">
+      <path d="M 39.440625 88.542043 
+L 597.440625 88.542043 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24"/>
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="93.385793" transform="rotate(-0 35.940625 93.385793)">$100k</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_25">
+      <path d="M 39.440625 63.780001 
+L 597.440625 63.780001 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_26"/>
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="68.623751" transform="rotate(-0 35.940625 68.623751)">$120k</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_27">
+      <path d="M 39.440625 39.01796 
+L 597.440625 39.01796 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_28"/>
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="35.940625" y="43.86171" transform="rotate(-0 35.940625 43.86171)">$140k</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_29">
+    <path d="M 64.804261 212.290964 
+L 75.156766 212.278707 
+L 85.509271 212.254192 
+L 95.861775 212.223549 
+L 106.21428 212.17452 
+L 116.566785 212.100977 
+L 126.919289 212.021305 
+L 137.271794 211.990662 
+L 147.624298 211.947762 
+L 157.976803 211.788418 
+L 168.329308 211.659718 
+L 178.681812 211.463602 
+L 189.034317 211.29813 
+L 199.386822 211.102015 
+L 209.739326 210.869128 
+L 220.091831 210.562697 
+L 230.444336 210.24401 
+L 240.79684 209.913065 
+L 251.149345 209.484063 
+L 261.501849 208.963131 
+L 271.854354 208.282856 
+L 282.206859 207.584195 
+L 292.559363 206.787476 
+L 302.911868 205.763999 
+L 313.264373 204.654722 
+L 323.616877 203.514801 
+L 333.969382 202.240051 
+L 344.321887 200.824343 
+L 354.674391 199.286064 
+L 365.026896 197.349424 
+L 375.379401 195.25957 
+L 385.731905 193.114558 
+L 396.08441 190.301528 
+L 406.436914 187.30464 
+L 416.789419 183.958422 
+L 427.141924 180.354802 
+L 437.494428 176.573452 
+L 447.846933 172.032156 
+L 458.199438 167.055728 
+L 468.551942 161.8648 
+L 478.904447 156.275512 
+L 489.256952 150.183678 
+L 499.609456 143.515756 
+L 509.961961 137.166521 
+L 520.314465 129.78768 
+L 530.66697 121.881779 
+L 541.019475 114.227151 
+L 551.371979 106.603166 
+L 561.724484 99.420441 
+L 572.076989 93.396022 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 64.804261 41.053536 
+L 75.156766 41.150286 
+L 85.509271 41.341489 
+L 95.861775 41.573809 
+L 106.21428 41.93791 
+L 116.566785 42.46668 
+L 126.919289 43.02505 
+L 137.271794 43.234931 
+L 147.624298 43.519854 
+L 157.976803 44.548392 
+L 168.329308 45.356606 
+L 178.681812 46.551073 
+L 189.034317 47.532171 
+L 199.386822 48.655834 
+L 209.739326 49.948588 
+L 220.091831 51.594118 
+L 230.444336 53.243963 
+L 240.79684 54.900041 
+L 251.149345 56.965714 
+L 261.501849 59.377221 
+L 271.854354 62.402018 
+L 282.206859 65.389344 
+L 292.559363 68.644097 
+L 302.911868 72.639173 
+L 313.264373 76.768109 
+L 323.616877 80.804514 
+L 333.969382 85.075181 
+L 344.321887 89.56287 
+L 354.674391 94.164375 
+L 365.026896 99.607984 
+L 375.379401 105.091815 
+L 385.731905 110.359689 
+L 396.08441 116.850464 
+L 406.436914 123.33465 
+L 416.789419 130.079174 
+L 427.141924 136.815562 
+L 437.494428 143.318131 
+L 447.846933 150.450488 
+L 458.199438 157.531049 
+L 468.551942 164.15514 
+L 478.904447 170.47159 
+L 489.256952 176.541079 
+L 499.609456 182.369086 
+L 509.961961 187.149992 
+L 520.314465 191.825565 
+L 530.66697 195.884881 
+L 541.019475 198.881457 
+L 551.371979 200.955543 
+L 561.724484 202.347306 
+L 572.076989 203.303253 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 64.804261 40.99225 
+L 75.156766 41.076743 
+L 85.509271 41.243432 
+L 95.861775 41.445108 
+L 106.21428 41.760181 
+L 116.566785 42.215407 
+L 126.919289 42.694105 
+L 137.271794 42.873343 
+L 147.624298 43.115366 
+L 157.976803 43.98456 
+L 168.329308 44.664073 
+L 178.681812 45.662426 
+L 189.034317 46.478051 
+L 199.386822 47.405598 
+L 209.739326 48.465465 
+L 220.091831 49.804565 
+L 230.444336 51.135723 
+L 240.79684 52.460856 
+L 251.149345 54.097527 
+L 261.501849 55.988102 
+L 271.854354 58.332624 
+L 282.206859 60.621289 
+L 292.559363 63.079324 
+L 302.911868 66.050923 
+L 313.264373 69.070581 
+L 323.616877 71.967065 
+L 333.969382 74.962982 
+L 344.321887 78.034963 
+L 354.674391 81.098189 
+L 365.026896 84.605158 
+L 375.379401 87.999135 
+L 385.731905 91.121997 
+L 396.08441 94.799742 
+L 406.436914 98.28704 
+L 416.789419 101.685346 
+L 427.141924 104.818114 
+L 437.494428 107.539333 
+L 447.846933 110.130394 
+L 458.199438 112.234528 
+L 468.551942 113.66769 
+L 478.904447 114.394852 
+L 489.256952 114.372507 
+L 499.609456 113.532591 
+L 509.961961 111.964262 
+L 520.314465 109.260995 
+L 530.66697 105.41441 
+L 541.019475 100.756358 
+L 551.371979 95.20646 
+L 561.724484 89.415497 
+L 572.076989 84.347024 
+" clip-path="url(#pd5fa1d48a2)" style="fill: none; stroke: #191919; stroke-width: 2.5; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 39.440625 212.35225 
+L 39.440625 23.85625 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 39.440625 212.35225 
+L 597.440625 212.35225 
+" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(440.285072 76.715164)">lowest total: t = 0.90</text>
+    <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(437.896947 86.394852)">$79k/mo, 8 reviewers</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="39.440625" y="17.85625" transform="rotate(-0 39.440625 17.85625)">Monthly cost of review vs. undetected errors</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mb463f6bf3a" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#pd5fa1d48a2)">
+     <use xlink:href="#mb463f6bf3a" x="478.904447" y="114.394852" style="fill: #191919; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_32">
+     <path d="M 46.640625 36.00625 
+L 54.640625 36.00625 
+L 62.640625 36.00625 
+" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="69.040625" y="38.80625" transform="rotate(-0 69.040625 38.80625)">Review cost</text>
+    </g>
+    <g id="line2d_33">
+     <path d="M 46.640625 49.685937 
+L 54.640625 49.685937 
+L 62.640625 49.685937 
+" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_19">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="69.040625" y="52.485937" transform="rotate(-0 69.040625 52.485937)">Error cost</text>
+    </g>
+    <g id="line2d_34">
+     <path d="M 46.640625 63.365625 
+L 54.640625 63.365625 
+L 62.640625 63.365625 
+" style="fill: none; stroke: #191919; stroke-width: 2.5; stroke-linecap: square"/>
+    </g>
+    <g id="text_20">
+     <text style="font-size: 8px; font-family: 'Inter', 'Helvetica Neue', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="69.040625" y="66.165625" transform="rotate(-0 69.040625 66.165625)">Total</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd5fa1d48a2">
+   <rect x="39.440625" y="23.85625" width="558" height="188.496"/>
+  </clipPath>
+ </defs>
+</svg>
+</figure>
+<details open><summary>Threshold sweep (every 0.05)</summary><div class="scroll"><table>
+<thead><tr><th class="n">Threshold</th><th class="n">Reviewed</th><th class="n">Reviewers</th><th class="n">Errors/day</th><th class="n">Review /mo</th><th class="n">Errors /mo</th><th class="n">Total /mo</th><th></th></tr></thead>
+<tbody><tr><td class="n">0.50</td><td class="n">0%</td><td class="n">1</td><td class="n">251.6</td><td class="n">$50</td><td class="n">$138,356</td><td class="n">$138,405</td><td></td></tr><tr><td class="n">0.55</td><td class="n">0%</td><td class="n">1</td><td class="n">249.5</td><td class="n">$203</td><td class="n">$137,215</td><td class="n">$137,417</td><td></td></tr><tr><td class="n">0.60</td><td class="n">1%</td><td class="n">1</td><td class="n">245.2</td><td class="n">$559</td><td class="n">$134,880</td><td class="n">$135,440</td><td></td></tr><tr><td class="n">0.65</td><td class="n">1%</td><td class="n">1</td><td class="n">236.1</td><td class="n">$1,445</td><td class="n">$129,842</td><td class="n">$131,288</td><td></td></tr><tr><td class="n">0.70</td><td class="n">3%</td><td class="n">1</td><td class="n">220.2</td><td class="n">$3,287</td><td class="n">$121,113</td><td class="n">$124,400</td><td></td></tr><tr><td class="n">0.75</td><td class="n">7%</td><td class="n">2</td><td class="n">193.2</td><td class="n">$7,138</td><td class="n">$106,250</td><td class="n">$113,387</td><td></td></tr><tr><td class="n">0.80</td><td class="n">14%</td><td class="n">3</td><td class="n">157.5</td><td class="n">$13,806</td><td class="n">$86,633</td><td class="n">$100,439</td><td></td></tr><tr><td class="n">0.85</td><td class="n">26%</td><td class="n">5</td><td class="n">110.9</td><td class="n">$25,844</td><td class="n">$61,010</td><td class="n">$86,854</td><td></td></tr><tr><td class="n">0.90</td><td class="n">46%</td><td class="n">8</td><td class="n">61.5</td><td class="n">$45,292</td><td class="n">$33,827</td><td class="n">$79,119</td><td>&lt;- lowest total</td></tr><tr><td class="n">0.95</td><td class="n">74%</td><td class="n">13</td><td class="n">24.2</td><td class="n">$73,072</td><td class="n">$13,300</td><td class="n">$86,372</td><td></td></tr></tbody>
+</table></div>
+</details>
+</section>
+
+<section id="caveats">
+<h2>What these numbers cannot tell you</h2>
+<ul><li>Activity is not value. A seat used every day may still create little value; an idle seat is a strong signal, an active one is not proof of return.</li><li>Seat savings arrive at renewal or true-down dates, not the day a seat is removed.</li><li>GPU utilisation from nvidia-smi measures time busy, not work done. Treat the unused-capacity figure as a ceiling; the headline uses only fully idle hours.</li><li>Token prices in pricing.yaml are illustrative until you replace them. LLM what-if savings are estimates under the assumptions shown, not measured results.</li><li>Cost per outcome excludes the human cost of handling escalations and the value of partially helpful answers.</li><li>A vendor markup can buy real things (UI, SSO, data residency, support). It is a question to ask, not proof of waste.</li><li>Business-case outputs are only as good as their assumptions; the kill criteria show how far each one can move before the case fails.</li></ul>
+</section>
+
+<section id="appendix">
+<h2>How each number was calculated</h2>
+<p>Every figure in this report traces to one of the entries below. Thresholds and assumptions come from the YAML files named under "Config"; change them and re-run to see the effect.</p>
+<div class="calc" id="seats-tiers">
+  <h4>Usage tiers</h4>
+  <div class="formula">inactive: active_days_30d = 0; light: 1-4; regular: 5-14; power: 15+. Seats with a blank user_id (purchased, unassigned) are inactive.</div>
+  <dl>
+    <dt>Result</dt><dd>inactive: 328, light: 518, regular: 684, power: 557</dd>
+<dt>Config</dt><dd class="mono">seats.tiers</dd>  </dl>
+</div>
+<div class="calc" id="seats-idle-cost">
+  <h4>Monthly idle-seat cost</h4>
+  <div class="formula">sum(seat_cost_monthly) over seats whose tier is in reclaim_tiers</div>
+  <dl>
+    <dt>Result</dt><dd>$11,775</dd>
+<dt>reclaim_tiers</dt><dd>[&#39;inactive&#39;]</dd><dt>seats counted</dt><dd>328</dd><dt>paid seats</dt><dd>2087</dd><dt>Config</dt><dd class="mono">seats.reclaim_tiers</dd><dt>Caveat</dt><dd>Assumes a reclaimed seat stops being billed at the next renewal or true-down. Annual contracts may only allow reductions at the anniversary date.</dd>  </dl>
+</div>
+<div class="calc" id="gpu-hours">
+  <h4>GPU-hours and monthly scaling</h4>
+  <div class="formula">Each sample is weighted by the time to the GPU&#39;s next sample (gaps longer than max_sample_gap_minutes fall back to the GPU&#39;s median interval). Monthly figures = observed figure x (30.44 / days observed).</div>
+  <dl>
+    <dt>Result</dt><dd>21,504 GPU-hours over 28.0 days; x1.087</dd>
+<dt>Config</dt><dd class="mono">gpu.max_sample_gap_minutes</dd>  </dl>
+</div>
+<div class="calc" id="gpu-idle-hour-cost">
+  <h4>Idle GPU-hour cost (used in the headline)</h4>
+  <div class="formula">sum(hourly_cost x hours) over samples with gpu_util_pct &lt; 5%, split by pricing_model, scaled to a month</div>
+  <dl>
+    <dt>Result</dt><dd>on-demand $17,632/mo (recoverable); reserved/committed $6,602/mo (already paid)</dd>
+<dt>Config</dt><dd class="mono">gpu.idle_util_pct</dd><dt>Caveat</dt><dd>Only hours where the GPU was essentially doing nothing are counted, because those are the hours you can switch off. This is the conservative figure.</dd>  </dl>
+</div>
+<div class="calc" id="gpu-idle-capacity-cost">
+  <h4>Unused-capacity cost (upper bound)</h4>
+  <div class="formula">sum(hourly_cost x hours x (1 - gpu_util_pct / 100)), scaled to a month</div>
+  <dl>
+    <dt>Result</dt><dd>$45,244/mo (on-demand $20,928, reserved/committed $24,316)</dd>
+<dt>Caveat</dt><dd>gpu_util_pct is the share of time any kernel was running, not the share of the GPU&#39;s compute in use, so this figure is a rough ceiling, not a saving you can bank. A GPU at 70% util still needs to be on.</dd>  </dl>
+</div>
+<div class="calc" id="gpu-underutilised">
+  <h4>Underutilisation bands</h4>
+  <div class="formula">Time-weighted average gpu_util_pct while allocated, compared with per-workload bands: training red &lt; 30%, amber &lt; 60%; inference red &lt; 15%, amber &lt; 40%; dev red &lt; 10%, amber &lt; 30%; unassigned red &lt; 30%, amber &lt; 60%</div>
+  <dl>
+    <dt>Result</dt><dd>amber: 18, ok: 12, unallocated: 2</dd>
+<dt>Config</dt><dd class="mono">gpu.workloads</dd><dt>Caveat</dt><dd>Inference has a lower bar because serving capacity must absorb traffic peaks without breaching latency targets; some idle headroom is the price of a responsive service.</dd>  </dl>
+</div>
+<div class="calc" id="gpu-inefficient">
+  <h4>Busy but inefficient</h4>
+  <div class="formula">Share of allocated hours with gpu_util_pct &gt; 80 and sm_active_pct &lt; 40; flagged when &gt;= 50%</div>
+  <dl>
+    <dt>Result</dt><dd>gpu-b-0, gpu-b-1</dd>
+<dt>Config</dt><dd class="mono">gpu.busy_util_pct, gpu.inefficient_sm_pct</dd><dt>Caveat</dt><dd>nvidia-smi &#39;utilization&#39; reports the share of time at least one kernel is running. A single small kernel keeps it near 100% while most streaming multiprocessors sit idle. DCGM&#39;s SM-active metric measures how much of the chip is actually working.</dd>  </dl>
+</div>
+<div class="calc" id="gpu-offhours">
+  <h4>Off-hours idle</h4>
+  <div class="formula">Off-hours = weekdays 20:00-07:00 plus weekends (UTC). A GPU is flagged when &gt;= 80% of its off-hours were idle.</div>
+  <dl>
+    <dt>Result</dt><dd>gpu-a-4, gpu-a-5, gpu-a-6, gpu-a-7, gpu-d-0, gpu-d-1, gpu-d-2, gpu-d-3, gpu-d-4, gpu-d-5, gpu-d-6, gpu-d-7</dd>
+<dt>Config</dt><dd class="mono">gpu.off_hours</dd>  </dl>
+</div>
+<div class="calc" id="outcomes-cost">
+  <h4>Request cost</h4>
+  <div class="formula">cost_usd from the log when present; otherwise [(input - cached) x input_price + cached x cached_price + output x output_price] / 1,000,000 x (1 + retries)</div>
+  <dl>
+    <dt>Result</dt><dd>$5,429.38 over 30.0 days ($5,509/mo)</dd>
+<dt>pricing as_of</dt><dd>2026-11-01</dd><dt>prices illustrative</dt><dd>True</dd><dt>share costed from log</dt><dd>0%</dd><dt>Config</dt><dd class="mono">pricing.yaml, outcomes.retry_replays_full_request</dd><dt>Caveat</dt><dd>Token prices are illustrative unless you have replaced them in pricing.yaml.</dd>  </dl>
+</div>
+<div class="calc" id="outcomes-cost-per-success">
+  <h4>Cost per successful outcome</h4>
+  <div class="formula">total cost of ALL requests in the slice (including failed, escalated and abandoned ones) / number of requests with outcome in [resolved]</div>
+  <dl>
+    <dt>Result</dt><dd>overall $0.038 per success</dd>
+<dt>Config</dt><dd class="mono">outcomes.success_outcomes</dd><dt>Caveat</dt><dd>An escalated request may still have created value (a better-informed human). Cost per success measures efficiency, not total value delivered, and excludes the human cost of handling escalations.</dd>  </dl>
+</div>
+<div class="calc" id="outcomes-whatif">
+  <h4>What-if savings</h4>
+  <div class="formula">Levers applied in order caching -&gt; trimming -&gt; routing -&gt; retries; each saving is the cost before the lever minus the cost after it, scaled to a month. Uses token-based costs for every request with a priced model.</div>
+  <dl>
+    <dt>Result</dt><dd>Prompt caching: $1,398/mo; Prompt trimming: $664/mo; Model routing: $216/mo; Retry reduction: $419/mo</dd>
+<dt>routed requests</dt><dd>24593</dd><dt>Config</dt><dd class="mono">whatif.yaml</dd><dt>Caveat</dt><dd>These are estimates under stated assumptions, not measured savings. Routing assumes the cheaper model handles the routed requests at a resolution rate -2 pts different; validate with an A/B test before switching.</dd>  </dl>
+</div>
+<div class="calc" id="rates-markup">
+  <h4>Markup over list price</h4>
+  <div class="formula">markup = invoiced amount / list cost, where list cost = (input_tokens x input_price + output_tokens x output_price) / 1,000,000 for the disclosed underlying model. No caching discount is assumed, so the list cost is the highest the provider would charge and the markup is conservative.</div>
+  <dl>
+    <dt>Result</dt><dd>Wordsmith Pro (fictional wrapper app): 8.0x; Brightline Reseller (fictional): 1.2x; Northfield Cloud Marketplace (fictional): 1.1x; Direct API account: 1.0x</dd>
+<dt>pricing as_of</dt><dd>2026-11-01</dd><dt>months observed</dt><dd>3</dd><dt>Config</dt><dd class="mono">pricing.yaml</dd>  </dl>
+</div>
+<div class="calc" id="rates-excess">
+  <h4>Spend above an acceptable markup</h4>
+  <div class="formula">excess = max(amount - 1.3 x list cost, 0), summed per vendor and divided by the number of billing months</div>
+  <dl>
+    <dt>Result</dt><dd>$3,367/mo</dd>
+<dt>Config</dt><dd class="mono">rates.acceptable_markup</dd><dt>Caveat</dt><dd>Intermediaries often bundle real value: user interface, single sign-on, data residency, support, indemnities. A markup is a reason to ask what you are paying for, not proof of waste. Only the spend above the acceptable markup is counted.</dd>  </dl>
+</div>
+<div class="calc" id="bc-monthly">
+  <h4>Monthly cash flow</h4>
+  <div class="formula">adoption_m = min(1, m / ramp_months); automated = volume x adoption x automation_rate; labour saved = automated x handle_min / 60 x labour_rate; review = automated x review_rate x review_min / 60 x labour_rate; errors = automated x (1 - accuracy) x (1 - review_rate x catch_rate) x cost_per_error; net = labour saved - review - errors - run cost - build x maintenance% / 12; month 0 = -build cost</div>
+  <dl>
+    <dt>Result</dt><dd>steady-state net $32,659/mo</dd>
+<dt>name</dt><dd>Invoice exception handling assistant (example)</dd><dt>monthly_volume</dt><dd>12000.0</dd><dt>baseline_handle_minutes</dt><dd>9.0</dd><dt>loaded_labor_cost_hourly</dt><dd>55.0</dd><dt>automation_rate</dt><dd>0.6</dd><dt>accuracy</dt><dd>0.94</dd><dt>cost_per_error</dt><dd>40.0</dd><dt>human_review_rate</dt><dd>0.3</dd><dt>review_minutes</dt><dd>2.0</dd><dt>review_catch_rate</dt><dd>0.9</dd><dt>build_cost</dt><dd>250000.0</dd><dt>monthly_run_cost</dt><dd>6000.0</dd><dt>annual_maintenance_pct</dt><dd>0.2</dd><dt>ramp_months</dt><dd>6</dd><dt>discount_rate_annual</dt><dd>0.1</dd><dt>horizon_months</dt><dd>36</dd><dt>sensitivity_default_pct</dt><dd>0.2</dd><dt>Config</dt><dd class="mono">business_case.yaml</dd><dt>Caveat</dt><dd>Labour savings are only real if the freed hours are redeployed or headcount changes. Count them as cash only with a plan for those hours.</dd>  </dl>
+</div>
+<div class="calc" id="bc-npv">
+  <h4>NPV and payback</h4>
+  <div class="formula">NPV = sum(net_m / (1 + r_m)^m), r_m = (1 + annual rate)^(1/12) - 1; payback = first month cumulative undiscounted cash flow &gt;= 0</div>
+  <dl>
+    <dt>Result</dt><dd>NPV $663,413 over 36 months; payback month 11</dd>
+<dt>discount_rate_annual</dt><dd>10.0%</dd>  </dl>
+</div>
+<div class="calc" id="bc-tornado">
+  <h4>Sensitivity (tornado)</h4>
+  <div class="formula">NPV recomputed with each assumption at its low and high value, all others at base. Ranges from the YAML, else +/-20%.</div>
+  <dl>
+    <dt>Result</dt><dd>largest swing: Automation rate</dd>
+  </dl>
+</div>
+<div class="calc" id="bc-kill">
+  <h4>Kill criteria</h4>
+  <div class="formula">For each assumption, all others held at base, bisection search for the value where NPV = 0, within 0 to 5x base (0-1 for rates).</div>
+  <dl>
+    <dt>Result</dt><dd>Automation rate below 27.7%; Accuracy below 83.0%; Monthly volume below 5,530; Baseline handle time (min) below 5.5; Loaded labour cost ($/h) below $32; Cost per error above $113; Build cost above $686,521; Monthly run cost above $27,272</dd>
+<dt>Caveat</dt><dd>One-at-a-time thresholds; two assumptions going wrong together hurt sooner.</dd>  </dl>
+</div>
+<div class="calc" id="hitl-sweep">
+  <h4>Threshold sweep</h4>
+  <div class="formula">For threshold t: items with confidence &lt; t go to review. reviewer FTE = volume x share reviewed x minutes / 60 / productive hours per reviewer; review cost uses fractional FTE x hourly cost. Undetected errors = sum over auto-approved items of (1 - accuracy(c)) + reviewed errors x (1 - catch rate). Accuracy(c) is interpolated from the calibration points.</div>
+  <dl>
+    <dt>Result</dt><dd>minimum total cost at t = 0.90: $79,119/mo, 8 reviewers (7.6 FTE), 46% reviewed</dd>
+<dt>daily volume</dt><dd>4000.0</dd><dt>confidence</dt><dd>beta (20,000 samples)</dd><dt>review minutes</dt><dd>1.5</dd><dt>reviewer cost/h</dt><dd>45.0</dd><dt>cost per undetected error</dt><dd>25.0</dd><dt>catch rate</dt><dd>0.95</dd><dt>Config</dt><dd class="mono">hitl.yaml</dd><dt>Caveat</dt><dd>Depends on the model being calibrated: if a 0.9-confidence answer is right far less than 90% of the time, measure the real accuracy per confidence band on a labelled sample and enter it as calibration points. Costs use fractional FTE; staffing in whole people costs more at low volumes.</dd>  </dl>
+</div>
+</section>
+
+<footer>Produced with ai-roi-toolkit 0.1.0 (MIT licence). Machine-readable results are in summary.json.</footer>
+</main>
+</body>
+</html>
