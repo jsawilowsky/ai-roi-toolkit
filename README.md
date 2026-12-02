@@ -185,14 +185,6 @@ After changing the `summary.json` models, run `roi schema` to regenerate
 - Excel export of the business case with live formulas, for finance teams that want to audit it in a spreadsheet.
 - More adapters (Gemini for Workspace, Amazon Q, Datadog and Langfuse request logs) as export formats stabilise.
 
-## About
-
-Built by Select AI Advisor — independent advisory on enterprise AI deployment, ROI, and governance.
-
-*[Bio placeholder: one or two sentences about Jack Sawilowsky and the advisory practice.]*
-
-*[Contact link placeholder]*
-
 ## Licence
 
 MIT. See [LICENSE](LICENSE). All data in this repository is synthetic; the company in
